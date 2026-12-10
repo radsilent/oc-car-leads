@@ -177,7 +177,8 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
     def robots_txt(request: Request) -> Response:
         base = str(request.base_url).rstrip("/")
         body = (
-            "User-agent: *\nAllow: /deals\nAllow: /buy\nAllow: /sell\nAllow: /privacy\n"
+            "User-agent: *\nAllow: /search\nAllow: /deals\nAllow: /buy\nAllow: /sell\n"
+            "Allow: /privacy\n"
             f"Disallow: /\nSitemap: {base}/sitemap.xml\n"
         )
         return Response(body, media_type="text/plain")
@@ -185,7 +186,9 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
     @app.get("/sitemap.xml", response_class=Response)
     def sitemap(request: Request, session: SessionDep) -> Response:
         base = str(request.base_url).rstrip("/")
-        paths = ["/deals", "/buy", "/sell"] + [f"/deals/{m['slug']}" for m in _model_index(session)]
+        paths = ["/search", "/deals", "/buy", "/sell"] + [
+            f"/deals/{m['slug']}" for m in _model_index(session)
+        ]
         urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in paths)
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>'
@@ -225,6 +228,10 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
     @app.get("/privacy", response_class=HTMLResponse)
     def privacy(request: Request) -> HTMLResponse:
         return public(request, "public_privacy.html")
+
+    from .search_routes import register_search_routes
+
+    register_search_routes(app, cfg, page, public)
 
     # Dashboard ------------------------------------------------------------------------------
 

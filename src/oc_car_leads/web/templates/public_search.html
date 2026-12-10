@@ -1,0 +1,57 @@
+{% extends "public_base.html" %}
+{% block title %}{% if params.model %}Used {{ params.model }}{% else %}Used cars{% endif %} for sale in {{ region }}: {{ business }}{% endblock %}
+{% block description %}Search {{ total }} used cars for sale across {{ region }}, ranked by how well each is priced against similar cars nearby. Get an alert when the right one is listed.{% endblock %}
+{% block content %}
+<h1>{% if params.model %}Used {{ params.model }} for sale in {{ region }}{% else %}Search used cars in {{ region }}{% endif %}</h1>
+<p class="lead">Every local listing, checked against similar cars nearby so the well priced ones come first. Updated every few hours.</p>
+<form method="get" action="/search" class="card">
+  <div class="row" style="grid-template-columns:repeat(3,1fr);">
+    <label>Model
+      <select name="model"><option value="">Any model</option>
+      {% for m in opts.models %}<option value="{{ m }}" {% if params.model|lower == m|lower %}selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select></label>
+    <label>Max price<input name="price_max" inputmode="numeric" placeholder="e.g. 25000" value="{{ params.price_max or '' }}"></label>
+    <label>Year from<input name="year_min" inputmode="numeric" placeholder="e.g. 2018" value="{{ params.year_min or '' }}"></label>
+    <label>Max miles<input name="miles_max" inputmode="numeric" placeholder="e.g. 60000" value="{{ params.miles_max or '' }}"></label>
+    <label>City
+      <select name="city"><option value="">Anywhere nearby</option>
+      {% for c in opts.cities %}<option value="{{ c }}" {% if params.city|lower == c|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select></label>
+    <label>Sort
+      <select name="sort">
+        <option value="deal" {% if params.sort == "deal" %}selected{% endif %}>Best priced</option>
+        <option value="price" {% if params.sort == "price" %}selected{% endif %}>Lowest price</option>
+        <option value="miles" {% if params.sort == "miles" %}selected{% endif %}>Lowest miles</option>
+        <option value="newest" {% if params.sort == "newest" %}selected{% endif %}>Newest year</option>
+      </select></label>
+  </div>
+  {% if ref %}<input type="hidden" name="ref" value="{{ ref }}">{% endif %}
+  <p style="margin:12px 0 0;"><button type="submit">Search</button></p>
+</form>
+
+<div class="card" style="border-color:var(--accent);">
+  <strong>{{ total }} car{{ "" if total == 1 else "s" }} found.</strong>
+  <span class="muted">Want a text or email when a better one is listed, or someone to negotiate it for you?</span>
+  <p style="margin:10px 0 0;"><a class="btn" href="{{ alert_url }}">Alert me about this search</a></p>
+</div>
+
+<div class="cars">
+{% for car in cars %}
+  <div class="card car">
+    <h3>{{ car.year }} {{ car.make }} {{ car.model }}</h3>
+    <div class="muted">{{ car.trim or "" }}{% if car.specs %} &middot; {{ car.specs }}{% endif %}</div>
+    <div class="price">${{ "{:,}".format(car.price) }}</div>
+    <div class="muted">{% if car.mileage %}{{ "{:,}".format(car.mileage) }} miles{% endif %}{% if car.city %} &middot; {{ car.city }} area{% endif %}</div>
+    {% if car.below_market_pct and car.below_market_pct >= 5 %}<span class="tag">{{ "%.0f"|format(car.below_market_pct) }}% below similar cars</span>{% elif car.deal_badge in ("great", "good") %}<span class="tag">Priced well</span>{% endif %}
+    <p style="margin:10px 0 0;"><a class="btn" href="/buy?listing={{ car.id }}&ref={{ ref or 'search' }}">I want this one</a></p>
+  </div>
+{% else %}
+  <div class="card">Nothing matches right now. <a href="{{ alert_url }}">Get an alert</a> and you will hear the moment one is listed.</div>
+{% endfor %}
+</div>
+{% if pages > 1 %}
+<p class="muted" style="margin-top:14px;">Page {{ params.page }} of {{ pages }}:
+{% if params.page > 1 %}<a href="/search?{{ query }}&page={{ params.page - 1 }}">Previous</a>{% endif %}
+{% if params.page < pages %}<a href="/search?{{ query }}&page={{ params.page + 1 }}">Next</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

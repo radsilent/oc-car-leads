@@ -24,6 +24,7 @@ TIERS = ["HOT", "WARM", "WATCH"]
 # Pages anyone may open, even when DASHBOARD_PASSWORD is set: the public buyer forms.
 PUBLIC_PATHS = {
     "/healthz", "/buy", "/sell", "/thanks", "/privacy", "/deals", "/sitemap.xml", "/robots.txt",
+    "/search",
 }  # fmt: skip
 SECRET_FIELDS = (
     "smtp_password",

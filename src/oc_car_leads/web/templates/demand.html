@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Searches{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin:0 0 6px 0;">What shoppers searched for</h2>
+  <p class="muted" style="margin:0;">Counts from the public car search at <a href="/search" target="_blank">/search</a>. No names, IPs or cookies are stored, only what was searched. Share search links (for example <code>/search?model=RAV4&amp;ref=facebook</code>) and this fills up; anyone who taps "Alert me" lands on the Buyers page with their contact details and consent.</p>
+</div>
+{% for d in (d, d30) %}
+<div class="card">
+  <h3 style="margin:0 0 8px 0;">Last {{ d.days }} days: {{ d.total }} search{{ "" if d.total == 1 else "es" }}{% if d.no_results %}, {{ d.no_results }} with no cars found{% endif %}</h3>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+    {% for title, rows in (("Models", d.models), ("Cities", d.cities), ("Max budgets", d.budgets), ("From", d.refs)) %}
+    <div><strong>{{ title }}</strong>
+      <table>{% for value, n in rows %}<tr><td>{% if title == "Max budgets" %}${{ "{:,}".format(value) }}{% else %}{{ value }}{% endif %}</td><td>{{ n }}</td></tr>{% else %}<tr><td class="muted">None yet</td></tr>{% endfor %}</table>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

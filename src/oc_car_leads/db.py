@@ -169,6 +169,22 @@ class NotificationRow(Base):
     sent_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
+class SearchLogRow(Base):
+    """One search on the public car search. No IP, cookie or personal data: only what was asked."""
+
+    __tablename__ = "search_log"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    model: Mapped[str | None] = mapped_column(String(80))
+    price_max: Mapped[int | None] = mapped_column(Integer)
+    year_min: Mapped[int | None] = mapped_column(Integer)
+    miles_max: Mapped[int | None] = mapped_column(Integer)
+    city: Mapped[str | None] = mapped_column(String(80))
+    ref: Mapped[str | None] = mapped_column(String(60))
+    results: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class MetaRow(Base):
     __tablename__ = "meta"
 
