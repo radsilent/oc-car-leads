@@ -1,0 +1,7 @@
+People looking for a car near you (public posts; reply where they posted)
+{% for p in posts %}
+[{{ p.score }}] {{ p.title or p.url }}
+  {{ p.domain }}{% if p.model %}, {{ p.model }}{% endif %}{% if p.budget %}, ${{ "{:,}".format(p.budget) }}{% endif %}
+  {{ p.url }}
+{% endfor %}
+Open the list: {{ dashboard_url }}/intent

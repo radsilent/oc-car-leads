@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}People looking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin:0 0 6px 0;">People looking for a car near you</h2>
+  <p class="muted" style="margin:0;">Public posts found through a search engine and scored for buying intent: buying language, the model, a budget, a local place and how recent it is. Open the post and reply where they posted. Nothing here holds anyone's phone number or email.</p>
+  <p class="counts" style="margin:10px 0 0 0;">{% for s in statuses %}<span><b>{{ counts.get(s, 0) }}</b> {{ s }}</span>{% endfor %}</p>
+</div>
+{% if not info.has_key %}
+<div class="card" style="border-color:#a15c00;">
+  <b>Search is off: no search key yet.</b>
+  <ol style="margin:6px 0 0 18px;">
+    <li>Sign up free at <b>app.tavily.com</b> (Google login works, no card). The free plan gives 1,000 searches a month.</li>
+    <li>Copy the API key and add a line <code>TAVILY_API_KEY=</code> followed by the key to <code>.env</code> on the server.</li>
+    <li>Restart the dashboard, or run <code>uv run leads intent</code> to search right away.</li>
+  </ol>
+</div>
+{% endif %}
+<div class="card">
+  <form class="filters" method="get">
+    <label>Status<select name="status"><option value="">Any</option>{% for s in statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Model<select name="model"><option value="">Any</option>{% for m in models %}<option {% if filters.model == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Min score<input type="number" name="min_score" value="{{ filters.min_score }}" min="0" max="100" style="width:80px"></label>
+    <button>Filter</button>
+  </form>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Score</th><th>Post</th><th>Why</th><th>Found</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+      <tr>
+        <td><b>{{ p.score }}</b><div class="muted">{{ p.kind }}</div></td>
+        <td style="max-width:460px;">
+          <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">{{ p.title or p.url }}</a>
+          <div class="muted">{{ p.domain }}{% if p.model %} &middot; {{ p.model }}{% endif %}{% if p.budget %} &middot; ${{ "{:,}".format(p.budget) }}{% endif %}{% if p.place %} &middot; {{ p.place }}{% endif %}</div>
+          <div style="font-size:13px;margin-top:4px;">{{ p.snippet[:300] }}</div>
+        </td>
+        <td><ul class="reasons">{% for r in p.reasons %}<li>{{ r }}</li>{% endfor %}</ul></td>
+        <td class="muted">{{ p.found_at.strftime("%b %d") }}{% if p.published_at %}<br>posted {{ p.published_at.strftime("%b %d") }}{% endif %}</td>
+        <td>
+          <form hx-post="/intent/{{ p.id }}/status" hx-target="find .saved" method="post" action="/intent/{{ p.id }}/status">
+            <select name="status">{% for s in statuses %}<option {% if p.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            <input name="notes" value="{{ p.notes }}" placeholder="Notes" style="width:140px;margin-top:4px;">
+            <button style="margin-top:4px;">Save</button> <span class="saved muted"></span>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">Nothing yet.{% if info.has_key %} The next search runs automatically, or run <code>uv run leads intent</code>.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card muted">
+  {{ info.total_queries }} search phrases (model by place), {{ info.per_run }} per run, {{ info.runs_per_day }} runs a day, so the free plan is never exceeded. Last search: {{ info.last_run }}. Sites searched: {{ info.domains | join(", ") }}. Reply on each site under its own rules; no automated messages.
+</div>
+{% endblock %}

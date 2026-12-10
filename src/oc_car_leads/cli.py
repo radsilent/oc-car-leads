@@ -107,6 +107,28 @@ def run(config: ConfigOpt = None) -> None:
 
 
 @app.command()
+def intent(config: ConfigOpt = None) -> None:
+    """Search public posts for people looking to buy a car, score them, email the best."""
+    from .intent import NotConfigured as SearchNotConfigured
+    from .intent import notify_intent, run_intent
+
+    cfg, factory = _setup(config)
+    try:
+        with session_scope(factory) as session:
+            stats = run_intent(session, cfg)
+            sent = notify_intent(session, cfg)
+    except SearchNotConfigured as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+    typer.echo(
+        f"{stats.queries} searches, {stats.hits} results, {stats.new} new posts, "
+        f"{sent} emailed, {len(stats.errors)} errors."
+    )
+    for error in stats.errors:
+        typer.echo(f"  {error}")
+
+
+@app.command()
 def serve(
     config: ConfigOpt = None,
     host: Annotated[str, typer.Option(help="Interface to listen on")] = "127.0.0.1",

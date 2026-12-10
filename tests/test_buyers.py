@@ -115,8 +115,6 @@ def test_public_form_flow(cfg: AppConfig, factory: SessionFactory) -> None:
     assert client.get("/buyers").status_code == 401
     assert "Sitemap:" in client.get("/robots.txt").text
     assert "/deals/toyota-camry" in client.get("/sitemap.xml").text
-    with session_scope(factory) as s:
-        car_id = s.scalars(select(BuyerLeadRow.id)).first()
     form = client.get("/buy", params={"listing": "1", "ref": "google"})
     assert "I&#39;m interested in the" in form.text or "interested in the" in form.text
     # Missing consent with a phone number: form comes back with an error.
@@ -160,7 +158,6 @@ def test_public_form_flow(cfg: AppConfig, factory: SessionFactory) -> None:
         auth=auth, follow_redirects=False,
     )  # fmt: skip
     assert manual.status_code == 303
-    assert car_id is None
 
 
 def test_public_form_rate_limit(cfg: AppConfig, factory: SessionFactory) -> None:

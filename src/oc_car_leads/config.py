@@ -103,6 +103,46 @@ class NotifyConfig(BaseModel):
     digest_tiers: list[Tier] = Field(default_factory=_digest_tiers)
 
 
+def _intent_domains() -> list[str]:
+    return [
+        "reddit.com", "nextdoor.com", "facebook.com", "quora.com", "toyotanation.com",
+        "tacomaworld.com", "rav4world.com", "t4r.org", "priuschat.com", "bobistheoilguy.com",
+    ]  # fmt: skip
+
+
+def _intent_queries() -> list[str]:
+    return [
+        "looking to buy a used {model} {place}",
+        "{model} buying advice {place}",
+        "where to buy a {model} near {place}",
+        "first car {model} budget {place}",
+        "{model} dealer recommendation {place}",
+    ]
+
+
+def _intent_places() -> list[str]:
+    return ["Orange County", "Irvine", "Anaheim", "Santa Ana", "Huntington Beach", "SoCal"]
+
+
+class IntentConfig(BaseModel):
+    """Public buying-intent posts found through a search API (only result snippets are read)."""
+
+    enabled: bool = True
+    provider: Literal["tavily"] = "tavily"
+    # {model} and {place} are filled from models and places; one search per combination,
+    # rotated so each run uses at most max_queries_per_run of the free monthly quota.
+    queries: list[str] = Field(default_factory=_intent_queries)
+    models: list[str] = Field(
+        default_factory=lambda: ["RAV4", "Camry", "Corolla", "Tacoma", "4Runner", "Highlander"]
+    )
+    places: list[str] = Field(default_factory=_intent_places)
+    domains: list[str] = Field(default_factory=_intent_domains)
+    days: int = 14
+    max_queries_per_run: int = 10
+    runs_per_day: int = 2
+    alert_min_score: int = 60
+
+
 class FileConfig(BaseModel):
     region: RegionConfig = Field(default_factory=RegionConfig)
     search: SearchConfig = Field(default_factory=SearchConfig)
@@ -111,6 +151,7 @@ class FileConfig(BaseModel):
     scoring: ScoringConfig = Field(default_factory=ScoringConfig)
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
+    intent: IntentConfig = Field(default_factory=IntentConfig)
 
 
 EmailProvider = Literal["smtp", "resend", "sendgrid"]
@@ -144,6 +185,8 @@ class Settings(BaseSettings):
     business_name: str = "OC Car Finder"
     # Where people can reach you or ask to be removed (shown on the privacy page).
     business_contact: str = ""
+    # Free search API key for the buying-intent finder (tavily.com, 1,000 searches a month free).
+    tavily_api_key: str = ""
 
     @property
     def recipients(self) -> list[str]:

@@ -26,6 +26,20 @@ sources are all configuration.
 - [Troubleshooting](#troubleshooting)
 - [Responsible use and terms of service](#responsible-use-and-terms-of-service)
 
+## People looking for a car (free)
+
+The **People looking** page finds public posts where someone says they want a car near you: "looking
+to buy a used RAV4 in Irvine", "first car, budget $20k, which OC dealer?". It runs search phrases
+(model by place, set under `intent:` in `config.yaml`) through the Tavily search API, limited to
+forums and community sites, and scores each result for buying language, the model, a budget, a
+local place and how recent it is. The best ones are emailed. Aden opens the post and replies there.
+
+- **Free:** Tavily's free plan is 1,000 searches a month with no card (sign up at app.tavily.com,
+  put the key in `.env` as `TAVILY_API_KEY`). The default of 10 searches twice a day uses about 600.
+- **Only search results are read** (title, link, snippet, date). The sites' own pages are not
+  fetched, and nobody's phone number or email is collected. Reply on each site under its rules.
+- Run it now with `uv run leads intent`; the dashboard also runs it on its own schedule.
+
 ## Buyer leads
 
 The app also collects **buyer leads**: people who ask for help buying, selling or trading in a

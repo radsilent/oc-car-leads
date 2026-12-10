@@ -214,6 +214,39 @@ class BuyerLeadRow(Base):
         return text or "Any car"
 
 
+class IntentPostRow(Base):
+    """A public post where someone says they want to buy (or sell) a car.
+
+    Only what a search engine shows is stored: the link, title, snippet and dates. No names,
+    phone numbers or emails. Aden replies on the platform where it was posted.
+    """
+
+    __tablename__ = "intent_posts"
+    __table_args__ = (
+        UniqueConstraint("url", name="uq_intent_url"),
+        Index("ix_intent_score", "score"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    url: Mapped[str] = mapped_column(String(800))
+    domain: Mapped[str] = mapped_column(String(120))
+    title: Mapped[str] = mapped_column(Text, default="")
+    snippet: Mapped[str] = mapped_column(Text, default="")
+    published_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    found_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    query: Mapped[str] = mapped_column(Text, default="")
+    kind: Mapped[str] = mapped_column(String(10), default="buy")  # buy | sell
+    model: Mapped[str | None] = mapped_column(String(80))
+    budget: Mapped[int | None] = mapped_column(Integer)
+    place: Mapped[str | None] = mapped_column(String(80))
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    reasons: Mapped[list[str]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(20), default="New")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    lead_id: Mapped[int | None] = mapped_column(ForeignKey("buyer_leads.id"))
+    alerted: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 def make_engine(database_url: str) -> Engine:
     url = make_url(database_url)
     if url.get_backend_name() == "sqlite" and url.database not in (None, "", ":memory:"):

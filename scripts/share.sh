@@ -28,7 +28,8 @@ fi
 
 if ! curl -fs http://127.0.0.1:8000/healthz >/dev/null 2>&1; then
   echo "Starting the dashboard (log: data/serve.log)"
-  nohup uv run leads serve --host 127.0.0.1 --port 8000 > data/serve.log 2>&1 &
+  # Restart the app if it ever stops, so scraping (every 2 hours) and searches keep running.
+  nohup bash -c 'while true; do uv run leads serve --host 127.0.0.1 --port 8000; echo "restarting in 15s"; sleep 15; done' > data/serve.log 2>&1 &
   for _ in $(seq 1 30); do curl -fs http://127.0.0.1:8000/healthz >/dev/null 2>&1 && break; sleep 1; done
 fi
 
