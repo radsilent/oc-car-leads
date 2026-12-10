@@ -1,0 +1,55 @@
+name: Scrape and alert
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"   # every 2 hours
+    - cron: "0 16 * * *"     # 16:00 UTC = 8:00 AM Pacific standard time (9:00 AM in summer)
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Send the daily digest instead of a scrape"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read   # commits nothing back
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+      EMAIL_PROVIDER: ${{ secrets.EMAIL_PROVIDER }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      LOG_JSON: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require a persistent database
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add a DATABASE_URL secret (Postgres). A runner's SQLite file is lost after each run."
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-dev --extra postgres
+      - name: Daily digest
+        if: github.event.schedule == '0 16 * * *' || inputs.digest
+        run: uv run leads notify --digest
+      - name: Scrape, score and alert
+        if: github.event.schedule != '0 16 * * *' && !inputs.digest
+        run: uv run leads run

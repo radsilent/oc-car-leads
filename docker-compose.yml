@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      # Default to SQLite in the data volume unless .env sets a Postgres URL.
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/leads.db}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - leads-data:/data
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
+
+  # Optional: docker compose --profile postgres up
+  db:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: leads
+      POSTGRES_USER: leads
+      POSTGRES_PASSWORD: leads
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leads"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  leads-data:
+  pg-data:
