@@ -138,6 +138,8 @@ class Settings(BaseSettings):
     sendgrid_api_key: str = ""
 
     dashboard_url: str = "http://localhost:8000"
+    # When set, the dashboard asks for this password (any username) before showing anything.
+    dashboard_password: str = ""
 
     @property
     def recipients(self) -> list[str]:

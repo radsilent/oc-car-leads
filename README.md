@@ -80,6 +80,18 @@ bash setup.sh <your-github-user>
 `leads serve` also runs the schedule: a scrape every 2 hours and the digest at 8:00 AM
 America/Los_Angeles. Use `--no-scheduler` to only show the dashboard.
 
+### A free public URL for the dashboard
+
+```bash
+bash scripts/share.sh
+```
+
+It starts the dashboard if it is not running, sets a `DASHBOARD_PASSWORD` in `.env` if there is
+none, and opens a free Cloudflare quick tunnel (no account). The terminal prints a
+`https://<random>.trycloudflare.com` address; sign in with any username and that password. The
+address changes each time the script starts and lasts while the window stays open. For a
+permanent address, use a named Cloudflare Tunnel on your own domain.
+
 ## Quick start (Docker)
 
 ```bash

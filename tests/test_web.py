@@ -69,3 +69,14 @@ def test_chart_handles_single_and_flat_series() -> None:
     assert price_chart_svg([]) == ""
     assert "<svg" in price_chart_svg([("a", 100)])
     assert "<svg" in price_chart_svg([("a", 100), ("b", 100)])
+
+
+def test_dashboard_password(cfg: AppConfig, factory: SessionFactory) -> None:
+    locked = cfg.model_copy(
+        update={"settings": cfg.settings.model_copy(update={"dashboard_password": "letmein"})}
+    )
+    client = TestClient(create_app(locked, factory))
+    assert client.get("/").status_code == 401
+    assert client.get("/", auth=("x", "wrong")).status_code == 401
+    assert client.get("/", auth=("x", "letmein")).status_code == 200
+    assert client.get("/healthz").status_code == 200

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import base64
+import secrets
+from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -21,6 +23,7 @@ _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 TIERS = ["HOT", "WARM", "WATCH"]
 SECRET_FIELDS = (
     "smtp_password",
+    "dashboard_password",
     "resend_api_key",
     "sendgrid_api_key",
     "database_url",
@@ -73,9 +76,36 @@ def get_session(request: Request) -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
+def _password_ok(request: Request, password: str) -> bool:
+    header = request.headers.get("authorization", "")
+    scheme, _, encoded = header.partition(" ")
+    if scheme.lower() != "basic" or not encoded:
+        return False
+    try:
+        _user, _, given = base64.b64decode(encoded).decode().partition(":")
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return secrets.compare_digest(given.encode(), password.encode())
+
+
 def create_app(cfg: AppConfig, factory: SessionFactory) -> FastAPI:
     app = FastAPI(title="oc-car-leads", docs_url=None, redoc_url=None)
     app.state.session_factory = factory
+    password = cfg.settings.dashboard_password
+
+    if password:
+
+        @app.middleware("http")
+        async def require_password(
+            request: Request, call_next: Callable[[Request], Awaitable[Response]]
+        ) -> Response:
+            if request.url.path == "/healthz" or _password_ok(request, password):
+                return await call_next(request)
+            return Response(
+                "Password required",
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="oc-car-leads"'},
+            )
 
     def page(request: Request, name: str, **context: Any) -> HTMLResponse:
         return _TEMPLATES.TemplateResponse(
