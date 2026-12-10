@@ -190,7 +190,9 @@ commits nothing back to the repository, so it needs a database that outlives the
 2. In the repository, open Settings, then Secrets and variables, then Actions, and add:
    `DATABASE_URL`, `NOTIFY_TO`, `EMAIL_PROVIDER`, `EMAIL_FROM`, and either the `SMTP_*` values
    or `RESEND_API_KEY` / `SENDGRID_API_KEY`.
-3. The workflow is a schedule plus a manual "Run workflow" button. GitHub may delay or skip
+3. Under Variables on the same page, add `ENABLE_SCRAPE` with the value `true`. Until then the
+   schedule does nothing (so a fresh fork does not fail every 2 hours).
+4. The workflow is a schedule plus a manual "Run workflow" button. GitHub may delay or skip
    scheduled runs on busy days, and pauses schedules in repositories with no activity for 60 days.
 
 `ci.yml` runs lint (ruff), type checks (mypy) and tests (pytest) on every push and pull request.

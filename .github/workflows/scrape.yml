@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   run:
+    # Opt-in: set the repository variable ENABLE_SCRAPE to true once the secrets are in place.
+    if: vars.ENABLE_SCRAPE == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
