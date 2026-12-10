@@ -2,6 +2,7 @@
 {% block title %}Buyers{% endblock %}
 {% block content %}
 <div class="card counts">
+  <span><a href="/buyers?qualified=1"><strong>{{ qualified_count }}</strong> Qualified</a></span>
   {% for s in statuses %}<span><strong>{{ counts.get(s, 0) }}</strong> {{ s }}</span>{% endfor %}
   <a href="/buyers/new" style="float:right;">+ Add a lead by hand</a> &nbsp; <a href="/buyers.csv">Download CSV</a>
 </div>
@@ -9,14 +10,17 @@
   <label>Status <select name="status"><option value="">Any</option>{% for s in statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
   <label>Type <select name="kind"><option value="">Any</option><option value="buy" {% if filters.kind == "buy" %}selected{% endif %}>Buying</option><option value="sell" {% if filters.kind == "sell" %}selected{% endif %}>Selling / trade-in</option></select></label>
   <label>Came from <select name="source"><option value="">Any</option>{% for s in sources %}<option {% if filters.source == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Show <select name="qualified"><option value="">Everyone</option><option value="1" {% if filters.qualified %}selected{% endif %}>Qualified only</option></select></label>
   <button type="submit">Filter</button>
 </form>
 <div class="card table-wrap">
   <table>
-    <thead><tr><th>When</th><th>Who</th><th>Wants</th><th>Timeline</th><th>Contact</th><th>Matches</th><th>Channel</th><th>Status</th></tr></thead>
+    <thead><tr><th>Ready</th><th>When</th><th>Who</th><th>Wants</th><th>Timeline</th><th>Contact</th><th>Matches</th><th>Channel</th><th>Status</th></tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
+        {% set q = quals[r.id] %}
+        <td><b class="q-{{ q.label }}">{{ q.label }}</b> <span class="muted">{{ q.score }}</span><ul class="reasons">{% for why in q.reasons %}<li>{{ why }}</li>{% endfor %}</ul></td>
         <td class="muted">{{ r.created_at.strftime("%b %d %H:%M") }}</td>
         <td><a href="/buyers/{{ r.id }}">{{ r.name }}</a>{% if r.zip %}<div class="muted">{{ r.zip }}</div>{% endif %}</td>
         <td>{{ summary(r).split(" wants ", 1)[-1] }}</td>
@@ -27,7 +31,7 @@
         <td>{{ r.status }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="8" class="muted">No buyer leads yet. Share the links below to start getting them.</td></tr>
+      <tr><td colspan="9" class="muted">No buyer leads yet. Share the links below to start getting them.</td></tr>
     {% endfor %}
     </tbody>
   </table>

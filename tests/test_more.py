@@ -26,7 +26,7 @@ BUYER = {
 
 def _buyer(factory: SessionFactory, cfg: AppConfig) -> int:
     with session_scope(factory) as s:
-        lead = save_lead(s, lead_from_form(BUYER, "buy", "manual"), cfg)
+        lead = save_lead(s, lead_from_form(BUYER, "buy", "manual"), cfg.settings)
         lead.created_at = NOW - timedelta(days=1)
         return lead.id
 
@@ -58,7 +58,7 @@ def test_new_car_for_an_open_buyer_is_emailed_once(
 
 def test_csv_downloads(cfg: AppConfig, factory: SessionFactory) -> None:
     with session_scope(factory) as s:
-        save_lead(s, lead_from_form({**BUYER, "name": "=cmd()"}, "buy", "manual"), cfg)
+        save_lead(s, lead_from_form({**BUYER, "name": "=cmd()"}, "buy", "manual"), cfg.settings)
     client = TestClient(create_app(cfg, factory))
     buyers = client.get("/buyers.csv")
     assert buyers.status_code == 200 and buyers.headers["content-type"].startswith("text/csv")
@@ -155,3 +155,22 @@ def test_enrich_vins_updates_listings(cfg: AppConfig, factory: SessionFactory) -
         row = s.scalars(select(ListingRow)).one()
         assert row.trim == "XLE" and row.specs == "2WD, 2.5L 4 cyl" and row.vin_decoded_at
         assert enrich_vins(s, cfg, client=client, now=NOW) == 0  # not decoded twice
+
+
+def test_qualification_and_qualified_filter(cfg: AppConfig, factory: SessionFactory) -> None:
+    from oc_car_leads.buyers import qualify
+
+    ready = {**BUYER, "phone": "949-555-0142", "consent": "yes", "timeline": "now"}
+    with session_scope(factory) as s:
+        upsert_listings(s, [raw("r", model="RAV4", price=24000)], NOW)
+        hot = save_lead(s, lead_from_form(ready, "buy", "form"), cfg.settings)
+        early = save_lead(
+            s,
+            lead_from_form({"name": "Sam", "email": "s@example.com"}, "buy", "form"),
+            cfg.settings,
+        )
+        assert qualify(hot, 1).label == "Qualified" and qualify(hot, 1).score >= 60
+        assert qualify(early, 0).label == "Early"
+    client = TestClient(create_app(cfg, factory))
+    page = client.get("/buyers", params={"qualified": "1"})
+    assert "Dana" in page.text and "Sam" not in page.text and "1</strong> Qualified" in page.text

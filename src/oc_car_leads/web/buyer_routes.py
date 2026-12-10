@@ -22,6 +22,7 @@ from ..buyers import (
     lead_summary,
     matching_listings,
     notify_new_lead,
+    qualify,
     save_lead,
 )
 from ..config import AppConfig
@@ -226,7 +227,12 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
 
     @app.get("/buyers", response_class=HTMLResponse)
     def buyers(
-        request: Request, session: SessionDep, status: str = "", kind: str = "", source: str = ""
+        request: Request,
+        session: SessionDep,
+        status: str = "",
+        kind: str = "",
+        source: str = "",
+        qualified: str = "",
     ) -> HTMLResponse:
         query = select(BuyerLeadRow)
         if status:
@@ -242,6 +248,11 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
             ).all()
         )
         match_counts = {row.id: len(matching_listings(session, row, limit=50)) for row in rows}
+        quals = {row.id: qualify(row, match_counts[row.id]) for row in rows}
+        if qualified:
+            rows = [r for r in rows if quals[r.id].label == "Qualified"]
+        rows = sorted(rows, key=lambda r: (-quals[r.id].score, -r.created_at.timestamp()))
+        qualified_count = sum(1 for q in quals.values() if q.label == "Qualified")
         return page(
             request,
             "buyers.html",
@@ -251,7 +262,9 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
             sources=SOURCES,
             timelines=TIMELINES,
             match_counts=match_counts,
-            filters={"status": status, "kind": kind, "source": source},
+            quals=quals,
+            qualified_count=qualified_count,
+            filters={"status": status, "kind": kind, "source": source, "qualified": qualified},
             summary=lead_summary,
         )
 

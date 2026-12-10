@@ -352,3 +352,43 @@ def notify_new_matches(session: Session, cfg: AppConfig) -> int:
                 NotificationRow(listing_id=car.id, kind=f"match:{lead.id}", price=car.price)
             )
     return total
+
+
+@dataclass
+class Qualification:
+    score: int
+    label: str  # Qualified | Warm | Early
+    reasons: list[str]
+
+
+def qualify(lead: BuyerLeadRow, match_count: int) -> Qualification:
+    """How ready and reachable a buyer is: timeline, budget, what they want, contact, matches."""
+    score = 0
+    reasons: list[str] = []
+    timeline_points = {"now": 30, "30d": 20, "90d": 8}
+    if lead.timeline in timeline_points:
+        score += timeline_points[lead.timeline]
+        reasons.append(TIMELINES[lead.timeline])
+    if lead.budget_max:
+        score += 15
+        reasons.append(f"Budget ${lead.budget_max:,}")
+    if lead.wanted_model:
+        score += 10
+        reasons.append(f"Knows the model ({lead.wanted_model})")
+    if lead.phone and lead.consent_contact:
+        score += 20
+        reasons.append("Can call or text")
+    elif lead.email:
+        score += 10
+        reasons.append("Email only")
+    if lead.kind == "buy" and match_count:
+        score += 15
+        reasons.append(f"{match_count} car{'s' if match_count != 1 else ''} fit now")
+    if lead.has_trade_in:
+        score += 10
+        reasons.append("Has a trade-in")
+    if lead.kind == "sell":
+        score += 10
+        reasons.append("Selling or trading in")
+    label = "Qualified" if score >= 60 else "Warm" if score >= 35 else "Early"
+    return Qualification(min(score, 100), label, reasons)
