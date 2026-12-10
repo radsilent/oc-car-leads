@@ -1,6 +1,5 @@
 # Changelog
 
-
 ## Unreleased
 
 - People looking: free search for public posts from people who want to buy a car, scored for
@@ -11,6 +10,7 @@
 - Drivetrain, fuel and engine from the NHTSA VIN decoder.
 - The app scrapes on start, restarts itself if it stops, and the public URL falls back to
   localhost.run when Cloudflare rate-limits quick tunnels.
+
 ## 0.1.0 (2026-12-10)
 
 First release.
