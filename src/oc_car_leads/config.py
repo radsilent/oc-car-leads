@@ -186,6 +186,11 @@ class Settings(BaseSettings):
     business_name: str = "OC Car Finder"
     # Where people can reach you or ask to be removed (shown on the privacy page).
     business_contact: str = ""
+    # Broker mode: shown on the public pages so buyers know who they are dealing with.
+    broker_name: str = ""
+    broker_phone: str = ""
+    # California DMV dealer license number with the auto broker endorsement.
+    broker_license: str = ""
     # Free search API key for the buying-intent finder (tavily.com, 1,000 searches a month free).
     tavily_api_key: str = ""
     # Second free option: exa.ai gives monthly free credit with no card.

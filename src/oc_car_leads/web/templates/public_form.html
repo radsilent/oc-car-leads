@@ -6,7 +6,7 @@
 <p class="lead">Tell us about your car. We will tell you what it is worth locally and help you sell it or use it toward your next one.</p>
 {% else %}
 <h1>Tell us the car you want. We will find the best local deal.</h1>
-<p class="lead">Free. We watch every {{ region }} listing for your model and budget and tell you when a good one shows up.</p>
+<p class="lead">{% if broker %}I am {{ broker }}, an independent car broker. {% endif %}Asking costs nothing and there is no obligation. I watch every {{ region }} listing for your model and budget, tell you when a good one shows up, and can handle the negotiating for you.</p>
 {% endif %}
 {% if errors %}<div class="errors card">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
 <form class="card" method="post" action="/{{ kind }}">

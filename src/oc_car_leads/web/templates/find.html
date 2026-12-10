@@ -14,6 +14,16 @@
     <label>Title or first line<input name="title"></label>
     <label>What they said (paste the key part: model, budget, town, timing)<textarea name="text" rows="3"></textarea></label>
     <label>Posted on (optional)<input name="posted" type="date" style="max-width:200px;"></label>
+    <fieldset style="border:1px solid #e3e6ea;border-radius:8px;padding:10px;">
+      <legend class="muted">Only if they put their own contact details in the post</legend>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <label>Name<input name="name"></label>
+        <label>Phone<input name="phone"></label>
+        <label>Email<input name="email"></label>
+      </div>
+      <label style="flex-direction:row;gap:6px;align-items:start;margin-top:6px;"><input type="checkbox" name="self_posted" value="yes" style="width:auto;"> They posted this phone or email themselves in this post, asking to be contacted about it. (Never copy contact details from anywhere else.)</label>
+      <p class="muted" style="margin:6px 0 0 0;">Saved as a buyer lead marked "call by hand only": check the Do Not Call list first, and no texts until they agree.</p>
+    </fieldset>
     <div><button>Save and score</button></div>
   </form>
 </div>

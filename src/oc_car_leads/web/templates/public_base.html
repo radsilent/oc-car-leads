@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ business }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}Free help finding a good deal on a car in {{ region }}. Tell us what you want and your budget; we search local listings for you.{% endblock %}">
+  <meta name="description" content="{% block description %}An independent car broker in {{ region }}. Tell us what you want and your budget; we search every local listing for you.{% endblock %}">
   <style>
     :root { --ink:#16202e; --muted:#5b6474; --line:#e3e6ea; --bg:#f6f7f9; --accent:#1d4ed8; --good:#16794a; }
     * { box-sizing:border-box; }
@@ -40,6 +40,6 @@
     <nav><a href="/deals">Local deals</a><a href="/buy">Find me a car</a><a href="/sell">Sell or trade in</a></nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
-  <footer>{{ business }} helps people in {{ region }} find and negotiate used cars. We are not a dealership; prices come from public listings and can change. <a href="/privacy">Privacy</a></footer>
+  <footer>{{ business }} is an independent auto broker{% if broker %} run by {{ broker }}{% endif %}, helping people in {{ region }} find and negotiate cars from any dealer or private seller.{% if broker_license %} California dealer license {{ broker_license }}, auto broker endorsement.{% endif %} We do not sell from our own lot; prices come from public listings and can change.{% if broker_phone %} Call or text {{ broker_phone }}.{% endif %} <a href="/privacy">Privacy</a></footer>
 </body>
 </html>

@@ -154,6 +154,9 @@ def create_app(cfg: AppConfig, factory: SessionFactory) -> FastAPI:
     from .intent_routes import register_find_routes
 
     register_find_routes(app, cfg, page)
+    from .intent_routes import register_scripts_route
+
+    register_scripts_route(app, cfg, page)
 
     @app.get("/", response_class=HTMLResponse)
     def leads(

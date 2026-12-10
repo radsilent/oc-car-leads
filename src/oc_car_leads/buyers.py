@@ -25,7 +25,13 @@ from .log import get_logger
 log = get_logger(__name__)
 
 STATUSES = ["New", "Contacted", "Working", "Won", "Lost", "Do not contact"]
-SOURCES = ["form", "manual", "vendor"]
+SOURCES = ["form", "manual", "public post", "vendor"]
+
+POSTED_CONTACT_NOTE = (
+    "Contact details posted publicly by this person in their own want-to-buy post. Call by hand "
+    "about their request only; check the Do Not Call list (donotcall.gov) first, and do not text "
+    "until they agree."
+)
 TIMELINES = {
     "now": "Ready now",
     "30d": "Within 30 days",
@@ -378,6 +384,9 @@ def qualify(lead: BuyerLeadRow, match_count: int) -> Qualification:
     if lead.phone and lead.consent_contact:
         score += 20
         reasons.append("Can call or text")
+    elif lead.phone:
+        score += 10
+        reasons.append("Phone they posted (call by hand, no texts)")
     elif lead.email:
         score += 10
         reasons.append("Email only")

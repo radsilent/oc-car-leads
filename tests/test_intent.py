@@ -143,3 +143,31 @@ def test_find_page_and_save_by_hand(cfg: AppConfig, factory: SessionFactory) -> 
         row = s.scalars(select(IntentPostRow)).one()
         assert row.model == "RAV4" and row.place == "Irvine" and row.score >= 60
     assert "ISO RAV4" in client.get("/intent").text
+
+
+def test_posted_contact_becomes_a_call_by_hand_lead(
+    cfg: AppConfig, factory: SessionFactory
+) -> None:
+    from oc_car_leads.db import BuyerLeadRow
+
+    client = TestClient(create_app(cfg, factory))
+    form = {"url": "https://orangecounty.craigslist.org/wan/d/want-rav4/1.html",
+            "title": "WTB RAV4", "text": "Want to buy a RAV4 in Anaheim under $22k. Call me",
+            "name": "Lee", "phone": "714 555 0199"}  # fmt: skip
+    refused = client.post("/find", data=form, follow_redirects=False)
+    assert "error=" in refused.headers["location"]
+    ok = client.post("/find", data={**form, "self_posted": "yes"}, follow_redirects=False)
+    assert ok.headers["location"].startswith("/buyers/")
+    with session_scope(factory) as s:
+        lead = s.scalars(select(BuyerLeadRow)).one()
+        assert lead.source == "public post" and not lead.consent_contact
+        assert lead.phone == "(714) 555-0199" and "Do Not Call" in lead.notes
+        assert s.scalars(select(IntentPostRow)).one().status == "Became a lead"
+
+
+def test_scripts_page(cfg: AppConfig, factory: SessionFactory) -> None:
+    named = cfg.model_copy(update={"settings": cfg.settings.model_copy(
+        update={"broker_name": "Aden", "broker_phone": "(949) 555-0100"})})  # fmt: skip
+    page = TestClient(create_app(named, factory)).get("/scripts")
+    assert page.status_code == 200 and "I&#39;m Aden, an independent car broker" in page.text
+    assert "/buy?ref=referral" in page.text and "BROKER_LICENSE" in page.text
