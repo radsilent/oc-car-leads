@@ -1,0 +1,11 @@
+# Excerpt of https://www.cargurus.com/robots.txt (Dec 2026), the rules that matter here.
+User-agent: Googlebot
+Allow: /
+
+User-agent: *
+Disallow: /Cars/search
+Disallow: /Cars/inventorylisting/
+Disallow: /Cars/l-*?*page=
+Disallow: /Cars/new/nl-*?*page=
+Disallow: /search?
+Allow: /search/resource/
