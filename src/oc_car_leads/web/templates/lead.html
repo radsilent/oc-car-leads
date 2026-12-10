@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ row.title }}{% endblock %}
+{% block content %}
+<p><a href="/">Back to leads</a></p>
+<div class="card grid">
+  <div>{% if row.photo_url %}<img src="{{ row.photo_url }}" alt="Photo of the {{ row.title }}">{% endif %}</div>
+  <div>
+    <div class="tier tier-{{ row.lead_tier }}">{{ row.lead_tier or "Not a lead" }} &middot; score {{ row.lead_score }}</div>
+    <h1 style="margin:4px 0;">{{ row.title }}</h1>
+    <p style="font-size:18px;margin:0;"><strong>{% if row.price %}${{ "{:,}".format(row.price) }}{% else %}Price not listed{% endif %}</strong>
+      {% if row.mileage %}<span class="muted">&middot; {{ "{:,}".format(row.mileage) }} mi</span>{% endif %}</p>
+    <p class="muted">
+      {{ "Private seller" if row.seller_type == "private" else (row.seller_name or "Dealer") }}{% if row.city %}, {{ row.city }} {{ row.state or "" }}{% endif %}
+      {% if row.distance_miles is not none %}&middot; {{ "%.0f"|format(row.distance_miles) }} mi from {{ row.search_zip }}{% endif %}
+      &middot; {{ row.source }}{% if row.vin %} &middot; VIN {{ row.vin }}{% endif %}
+      {% if row.days_on_market is not none %}&middot; {{ row.days_on_market }} days on market{% endif %}
+    </p>
+    <ul class="reasons">{% for reason in row.deal_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    <p class="muted">
+      {% if row.comparable_median %}Median of comparables: ${{ "{:,}".format(row.comparable_median) }}. {% endif %}
+      {% if row.market_estimate %}Source market estimate: ${{ "{:,}".format(row.market_estimate) }}. {% endif %}
+      {% if row.deal_badge %}Source rating: {{ row.deal_badge }}.{% endif %}
+    </p>
+    <p><a href="{{ row.url }}" rel="noopener" target="_blank">Open the listing on {{ row.source }}</a> to contact the seller.</p>
+    {% if duplicates %}<p class="muted">Same VIN also listed on: {% for d in duplicates %}<a href="{{ d.url }}" rel="noopener" target="_blank">{{ d.source }}</a> (${{ "{:,}".format(d.price or 0) }}) {% endfor %}</p>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;font-size:16px;">Price history</h2>
+  {% if points|length > 1 %}{{ chart|safe }}{% endif %}
+  <ul class="muted">{% for d, p in points %}<li>{{ d }} UTC: ${{ "{:,}".format(p) }}</li>{% endfor %}</ul>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;font-size:16px;">Lead status</h2>
+  <form method="post" action="/leads/{{ row.id }}/status" hx-post="/leads/{{ row.id }}/status" hx-target="#saved" hx-swap="innerHTML">
+    <label>Status
+      <select name="lead_status">{% for s in statuses %}<option {% if row.lead_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    </label>
+    <label style="margin-top:10px;">Notes <textarea name="notes" rows="4" cols="60">{{ row.notes }}</textarea></label>
+    <p><button type="submit">Save</button> <span id="saved" class="ok"></span></p>
+  </form>
+</div>
+{% endblock %}

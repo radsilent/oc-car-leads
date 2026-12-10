@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Config{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;font-size:16px;">config.yaml (as loaded)</h2>
+  <pre>{{ file_yaml }}</pre>
+</div>
+<div class="card table-wrap">
+  <h2 style="margin-top:0;font-size:16px;">Environment</h2>
+  <p class="muted">Secrets are only shown as set or not set.</p>
+  <table><tbody>{% for key, value in env.items() %}<tr><th>{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

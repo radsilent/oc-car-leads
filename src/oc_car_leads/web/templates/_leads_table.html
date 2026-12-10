@@ -1,0 +1,24 @@
+<div class="card table-wrap" id="leads-table">
+  {% if rows %}
+  <table>
+    <thead><tr><th>Tier</th><th>Vehicle</th><th>Price</th><th>Miles</th><th>Why</th><th>Seller</th><th>Distance</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><span class="tier tier-{{ r.lead_tier }}">{{ r.lead_tier or "" }}</span><div class="muted">{{ r.lead_score }}</div></td>
+        <td><a href="/leads/{{ r.id }}">{{ r.title }}</a><div class="muted">first seen {{ r.first_seen.strftime("%b %d") }}</div></td>
+        <td>{% if r.price %}${{ "{:,}".format(r.price) }}{% endif %}</td>
+        <td>{% if r.mileage %}{{ "{:,}".format(r.mileage) }}{% endif %}</td>
+        <td><ul class="reasons">{% for reason in r.deal_reasons %}<li>{{ reason }}</li>{% endfor %}</ul></td>
+        <td>{{ "Private seller" if r.seller_type == "private" else (r.seller_name or "") }}<div class="muted">{{ r.city or "" }}</div></td>
+        <td>{% if r.distance_miles is not none %}{{ "%.0f"|format(r.distance_miles) }} mi{% endif %}</td>
+        <td><a href="{{ r.url }}" rel="noopener" target="_blank">{{ r.source }}</a></td>
+        <td>{{ r.lead_status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No listings match. Run <code>leads scrape</code>, or loosen the filters.</p>
+  {% endif %}
+</div>

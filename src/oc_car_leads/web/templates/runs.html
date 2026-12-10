@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Run history{% endblock %}
+{% block content %}
+<div class="card table-wrap">
+  {% if runs %}
+  <table>
+    <thead><tr><th>Run</th><th>Started (UTC)</th><th>Status</th><th>Seen</th><th>New</th><th>Price drops</th><th>Removed</th><th>Sources</th><th>Errors</th></tr></thead>
+    <tbody>
+    {% for run in runs %}
+      <tr>
+        <td>#{{ run.id }}<div class="muted">{{ run.kind }}</div></td>
+        <td>{{ run.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td class="{{ 'ok' if run.status == 'ok' else 'bad' }}">{{ run.status }}</td>
+        <td>{{ run.listings_seen }}</td><td>{{ run.new_listings }}</td><td>{{ run.price_drops }}</td><td>{{ run.removed }}</td>
+        <td>{% for name, stat in run.source_stats.items() if name != "leads" %}
+              <div><strong>{{ name }}</strong>: {{ stat.status }}, {{ stat.listings }} listings{% if stat.skipped %}, {{ stat.skipped }} skipped{% endif %}</div>
+            {% endfor %}</td>
+        <td><ul class="reasons">{% for e in run.errors %}<li>{{ e }}</li>{% endfor %}</ul></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No runs yet. Run <code>leads scrape</code>.</p>{% endif %}
+</div>
+{% endblock %}

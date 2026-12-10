@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+<div class="card counts">
+  <span class="tier tier-HOT">HOT {{ counts.get("HOT", 0) }}</span>
+  <span class="tier tier-WARM">WARM {{ counts.get("WARM", 0) }}</span>
+  <span class="tier tier-WATCH">WATCH {{ counts.get("WATCH", 0) }}</span>
+  <span class="muted">Other active listings {{ counts.get(None, 0) }}</span>
+</div>
+<form class="card filters" method="get" action="/"
+      hx-get="/" hx-target="#leads-table" hx-swap="outerHTML" hx-trigger="change, submit" hx-push-url="true">
+  <label>Tier
+    <select name="tier"><option value="">Any lead</option>
+      {% for t in tiers %}<option value="{{ t }}" {% if filters.tier == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select></label>
+  <label>Model
+    <select name="model"><option value="">Any</option>
+      {% for m in models %}<option {% if filters.model == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select></label>
+  <label>Source
+    <select name="source"><option value="">Any</option>
+      {% for s in sources %}<option {% if filters.source == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>Status
+    <select name="status"><option value="">Any</option>
+      {% for s in statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>ZIP <input name="zip" value="{{ filters.zip }}" size="6" inputmode="numeric"></label>
+  <label>Min price <input name="price_min" value="{{ filters.price_min }}" size="7" inputmode="numeric"></label>
+  <label>Max price <input name="price_max" value="{{ filters.price_max }}" size="7" inputmode="numeric"></label>
+  <label>Show <select name="show_all"><option value="">Leads only</option><option value="1" {% if filters.show_all %}selected{% endif %}>All listings</option></select></label>
+  <button type="submit">Filter</button>
+</form>
+{% include "_leads_table.html" %}
+{% endblock %}
