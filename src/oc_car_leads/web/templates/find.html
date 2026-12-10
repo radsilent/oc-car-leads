@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Find buyers{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin:0 0 6px 0;">Find people asking to buy</h2>
+  <p class="muted" style="margin:0;">Each link opens a search for posts like "looking for a RAV4 in Irvine" or "ISO Tacoma, budget $30k". Read them, and when one is a real local buyer, save it below: it gets scored and goes on the People looking list. Reply to them on that site, following its rules.</p>
+</div>
+{% if added %}<div class="card" style="border-color:#1d4ed8;">Saved. Score {{ added }}. <a href="/intent">See People looking</a></div>{% endif %}
+{% if error %}<div class="card" style="border-color:#b3261e;">{{ error }}</div>{% endif %}
+<div class="card">
+  <h3 style="margin:0 0 8px 0;">Save a post</h3>
+  <form method="post" action="/find" style="display:grid;gap:8px;max-width:760px;">
+    <label>Link to the post<input name="url" required placeholder="https://..."></label>
+    <label>Title or first line<input name="title"></label>
+    <label>What they said (paste the key part: model, budget, town, timing)<textarea name="text" rows="3"></textarea></label>
+    <label>Posted on (optional)<input name="posted" type="date" style="max-width:200px;"></label>
+    <div><button>Save and score</button></div>
+  </form>
+</div>
+<div class="card">
+  <h3 style="margin:0 0 8px 0;">Searches</h3>
+  <div class="table-wrap"><table>
+    <tbody>
+    {% for g in groups %}
+      <tr><th style="width:110px;">{{ g.model }}</th>
+        <td>{% for label, href in g.links %}<a href="{{ href }}" target="_blank" rel="noopener noreferrer" style="margin-right:16px;white-space:nowrap;">{{ label }}</a>{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin:8px 0 0 0;">Facebook and Nextdoor searches need you signed in. Tip: in Facebook, also join local groups such as OC car buying and selling groups and search inside them for ISO.</p>
+</div>
+{% endblock %}

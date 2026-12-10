@@ -4,6 +4,7 @@
 <div class="card">
   <h2 style="margin:0 0 6px 0;">People looking for a car near you</h2>
   <p class="muted" style="margin:0;">Public posts found through a search engine and scored for buying intent: buying language, the model, a budget, a local place and how recent it is. Open the post and reply where they posted. Nothing here holds anyone's phone number or email.</p>
+  <p style="margin:8px 0 0 0;"><a href="/find">Find buyers by hand</a> while search is off, or to add a post you came across.</p>
   <p class="counts" style="margin:10px 0 0 0;">{% for s in statuses %}<span><b>{{ counts.get(s, 0) }}</b> {{ s }}</span>{% endfor %}</p>
 </div>
 {% if not info.has_key %}

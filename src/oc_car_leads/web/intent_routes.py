@@ -113,3 +113,98 @@ def register_intent_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
         if request.headers.get("HX-Request"):
             return page(request, "_buyer_status_saved.html", status=status)
         return RedirectResponse("/intent", status_code=303)
+
+
+def search_links(cfg: AppConfig) -> list[dict[str, Any]]:
+    """Ready-made searches for people asking to buy, for a person to open and read."""
+    from urllib.parse import quote_plus
+
+    intent = cfg.file.intent
+    region = "Orange County"
+    sites = "site:reddit.com OR site:nextdoor.com OR site:facebook.com OR site:quora.com"
+    groups: list[dict[str, Any]] = []
+    for model in intent.models:
+        phrase = f'"{model}" ("looking for" OR "looking to buy" OR "want to buy" OR ISO OR WTB)'
+        q = f'{phrase} ({region} OR Irvine OR Anaheim OR "Santa Ana" OR "Huntington Beach")'
+        groups.append(
+            {
+                "model": model,
+                "links": [
+                    ("Google, past week", "https://www.google.com/search?tbs=qdr:w&q="
+                     + quote_plus(f"{q} {sites}")),
+                    ("Google, past month", "https://www.google.com/search?tbs=qdr:m&q="
+                     + quote_plus(f"{q} {sites}")),
+                    ("Craigslist Wanted", "https://orangecounty.craigslist.org/search/waa?query="
+                     + quote_plus(f"{model}")),
+                    ("Facebook posts", "https://www.facebook.com/search/posts?q="
+                     + quote_plus(f"looking for {model} {region}")),
+                ],
+            }
+        )  # fmt: skip
+    groups.append(
+        {
+            "model": "Any car",
+            "links": [
+                ("Google: OC dealer advice, past week", "https://www.google.com/search?tbs=qdr:w&q="
+                 + quote_plus(f'("which dealer" OR "dealer recommendation" OR "buying a car") '
+                              f'("{region}" OR Irvine OR Anaheim) {sites}')),
+                ("Craigslist Wanted: car", "https://orangecounty.craigslist.org/search/waa?query="
+                 + quote_plus("car OR truck OR suv")),
+                ("Facebook posts: ISO car OC", "https://www.facebook.com/search/posts?q="
+                 + quote_plus(f"ISO car {region}")),
+                ("Nextdoor: car dealer recommendations", "https://nextdoor.com/search/posts/?query="
+                 + quote_plus("car dealer recommendation")),
+            ],
+        }
+    )  # fmt: skip
+    return groups
+
+
+def register_find_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
+    from datetime import datetime as _dt
+
+    from ..db import utcnow
+    from ..intent import SearchHit, canonical_url, score_hit
+
+    @app.get("/find", response_class=HTMLResponse)
+    def find(request: Request, added: str = "", error: str = "") -> HTMLResponse:
+        return page(request, "find.html", groups=search_links(cfg), added=added, error=error)
+
+    @app.post("/find")
+    def find_add(
+        session: SessionDep,
+        url: Annotated[str, Form()],
+        title: Annotated[str, Form()] = "",
+        text: Annotated[str, Form()] = "",
+        posted: Annotated[str, Form()] = "",
+    ) -> Response:
+        from urllib.parse import quote_plus, urlsplit
+
+        url = url.strip()
+        if not url.startswith(("http://", "https://")) or not urlsplit(url).netloc:
+            return RedirectResponse(
+                "/find?error=" + quote_plus("Paste the full link to the post"), 303
+            )
+        clean = canonical_url(url)
+        if session.scalars(select(IntentPostRow).where(IntentPostRow.url == clean)).first():
+            return RedirectResponse("/find?error=" + quote_plus("That post is already saved"), 303)
+        published = None
+        if posted:
+            try:
+                published = _dt.fromisoformat(posted).replace(tzinfo=utcnow().tzinfo)
+            except ValueError:
+                published = None
+        now = utcnow()
+        hit = SearchHit(url=url, title=title.strip()[:500], snippet=text.strip()[:1500],
+                        published_at=published)  # fmt: skip
+        result = score_hit(hit, cfg.file.intent, now)
+        session.add(
+            IntentPostRow(
+                url=clean, domain=urlsplit(clean).netloc, title=hit.title or clean,
+                snippet=hit.snippet, published_at=published, found_at=now, query="added by hand",
+                kind=result.kind, model=result.model, budget=result.budget, place=result.place,
+                score=max(result.score, 1), reasons=[*result.reasons, "Added by hand"],
+                status="New", notes="", alerted=True,
+            )
+        )  # fmt: skip
+        return RedirectResponse(f"/find?added={result.score}", 303)

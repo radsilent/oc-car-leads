@@ -123,3 +123,23 @@ def test_people_looking_page(cfg: AppConfig, factory: SessionFactory) -> None:
         f"/intent/{post_id}/status", data={"status": "Replied"}, headers={"HX-Request": "1"}
     )
     assert "Saved: Replied" in saved.text
+
+
+def test_find_page_and_save_by_hand(cfg: AppConfig, factory: SessionFactory) -> None:
+    client = TestClient(create_app(cfg, factory))
+    page = client.get("/find")
+    assert page.status_code == 200 and "craigslist.org/search/waa" in page.text
+    saved = client.post(
+        "/find",
+        data={"url": "https://www.facebook.com/groups/oc/posts/123?ref=x",
+              "title": "ISO RAV4", "text": "Looking for a RAV4 in Irvine, budget $25k"},
+        follow_redirects=False,
+    )  # fmt: skip
+    assert saved.status_code == 303 and "added=" in saved.headers["location"]
+    again = client.post("/find", data={"url": "https://facebook.com/groups/oc/posts/123"},
+                        follow_redirects=False)  # fmt: skip
+    assert "already" in again.headers["location"]
+    with session_scope(factory) as s:
+        row = s.scalars(select(IntentPostRow)).one()
+        assert row.model == "RAV4" and row.place == "Irvine" and row.score >= 60
+    assert "ISO RAV4" in client.get("/intent").text
