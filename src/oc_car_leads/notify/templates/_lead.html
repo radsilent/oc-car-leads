@@ -1,0 +1,31 @@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e6ea;border-radius:8px;margin:0 0 14px 0;">
+  <tr>
+    {% if lead.photo_url %}
+    <td class="photo" width="180" valign="top" style="padding:12px;">
+      <img src="{{ lead.photo_url }}" width="180" alt="Photo of the {{ lead.title }}" style="display:block;width:100%;max-width:180px;border-radius:6px;">
+    </td>
+    {% endif %}
+    <td valign="top" style="padding:12px;font-family:Arial,Helvetica,sans-serif;color:#1d2330;">
+      <div style="font-size:12px;font-weight:bold;color:{% if lead.tier == 'HOT' %}#b3261e{% elif lead.tier == 'WARM' %}#b26a00{% else %}#4a5568{% endif %};">
+        {{ lead.tier or "LEAD" }} &middot; score {{ lead.score }}
+      </div>
+      <div style="font-size:17px;font-weight:bold;margin:4px 0;">{{ lead.title }}</div>
+      <div style="font-size:15px;margin:0 0 6px 0;">
+        <strong>{% if lead.price %}${{ "{:,}".format(lead.price) }}{% else %}Price not listed{% endif %}</strong>
+        {% if lead.previous_price and lead.price and lead.price < lead.previous_price %}
+          <span style="color:#4a5568;text-decoration:line-through;">${{ "{:,}".format(lead.previous_price) }}</span>
+        {% endif %}
+        {% if lead.mileage %} &middot; {{ "{:,}".format(lead.mileage) }} mi{% endif %}
+      </div>
+      <div style="font-size:13px;color:#4a5568;margin:0 0 6px 0;">
+        {{ "Private seller" if lead.seller_type == "private" else (lead.seller_name or "Dealer") }}
+        {% if lead.city %} &middot; {{ lead.city }}{% endif %}
+        {% if lead.distance_miles is not none %} &middot; {{ "%.0f"|format(lead.distance_miles) }} mi away{% endif %}
+      </div>
+      <ul style="margin:0 0 8px 18px;padding:0;font-size:13px;">
+        {% for reason in lead.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+      <a href="{{ lead.url }}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:8px 14px;border-radius:6px;font-size:14px;">View the listing</a>
+    </td>
+  </tr>
+</table>

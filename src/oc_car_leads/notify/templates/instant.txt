@@ -1,0 +1,14 @@
+{% if test %}Test email: your oc-car-leads alerts work. Sample lead below.{% else %}{{ leads|length }} new HOT lead{{ "s" if leads|length != 1 }}.{% endif %}
+
+{% for lead in leads %}
+[{{ lead.tier or "LEAD" }} {{ lead.score }}] {{ lead.title }}
+  {% if lead.price %}${{ "{:,}".format(lead.price) }}{% else %}Price not listed{% endif %}{% if lead.mileage %}, {{ "{:,}".format(lead.mileage) }} mi{% endif %}{% if lead.distance_miles is not none %}, {{ "%.0f"|format(lead.distance_miles) }} mi away{% endif %}
+
+  Seller: {{ "Private seller" if lead.seller_type == "private" else (lead.seller_name or "Dealer") }}{% if lead.city %} ({{ lead.city }}){% endif %}
+
+{% for reason in lead.reasons %}  - {{ reason }}
+{% endfor %}
+  {{ lead.url }}
+
+{% endfor %}
+Dashboard: {{ dashboard_url }}

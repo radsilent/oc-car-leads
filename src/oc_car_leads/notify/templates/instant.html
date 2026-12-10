@@ -1,0 +1,7 @@
+{% include "_layout_top.html" %}
+<h1 style="font-size:20px;margin:0 0 4px 0;">{% if test %}Test email: your alerts work{% else %}New HOT leads{% endif %}</h1>
+<p style="font-size:14px;color:#4a5568;margin:0 0 16px 0;">
+  {% if test %}This is a sample of what a HOT lead alert looks like.{% else %}{{ leads|length }} listing{{ "s" if leads|length != 1 }} scored HOT in this run.{% endif %}
+</p>
+{% for lead in leads %}{% include "_lead.html" %}{% endfor %}
+{% include "_layout_bottom.html" %}

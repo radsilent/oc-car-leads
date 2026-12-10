@@ -1,0 +1,19 @@
+Car leads digest, {{ date }}
+{{ region }}: {{ summary.new }} new, {{ summary.drops }} price drops. Tracking {{ summary.active }} active listings ({{ summary.hot }} HOT, {{ summary.warm }} WARM, {{ summary.watch }} WATCH).
+
+{% if leads %}NEW LEADS
+{% for lead in leads %}
+[{{ lead.tier }} {{ lead.score }}] {{ lead.title }}: {% if lead.price %}${{ "{:,}".format(lead.price) }}{% endif %}{% if lead.mileage %}, {{ "{:,}".format(lead.mileage) }} mi{% endif %}
+
+{% for reason in lead.reasons %}  - {{ reason }}
+{% endfor %}
+  {{ lead.url }}
+{% endfor %}
+{% endif %}
+{% if drops %}PRICE DROPS
+{% for lead in drops %}
+{{ lead.title }}: ${{ "{:,}".format(lead.previous_price) }} to ${{ "{:,}".format(lead.price) }}
+  {{ lead.url }}
+{% endfor %}
+{% endif %}
+Dashboard: {{ dashboard_url }}
