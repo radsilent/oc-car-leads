@@ -64,6 +64,26 @@ def price_chart_svg(points: list[tuple[str, int]], width: int = 560, height: int
     )
 
 
+def csv_response(filename: str, header: list[str], rows: list[list[Any]]) -> Response:
+    """A CSV download. Cells that look like formulas are quoted so spreadsheets show text."""
+    import csv
+    import io
+
+    def safe(value: Any) -> Any:
+        text = str(value)
+        return "'" + text if text[:1] in ("=", "+", "-", "@") and not text[1:2].isdigit() else value
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(header)
+    writer.writerows([[safe(cell) for cell in row] for row in rows])
+    return Response(
+        buffer.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 def get_session(request: Request) -> Iterator[Session]:
     factory: SessionFactory = request.app.state.session_factory
     session = factory()

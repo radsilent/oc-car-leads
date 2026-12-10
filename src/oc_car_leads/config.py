@@ -128,7 +128,8 @@ class IntentConfig(BaseModel):
     """Public buying-intent posts found through a search API (only result snippets are read)."""
 
     enabled: bool = True
-    provider: Literal["tavily"] = "tavily"
+    # auto: Tavily when TAVILY_API_KEY is set, otherwise Exa when EXA_API_KEY is set.
+    provider: Literal["auto", "tavily", "exa"] = "auto"
     # {model} and {place} are filled from models and places; one search per combination,
     # rotated so each run uses at most max_queries_per_run of the free monthly quota.
     queries: list[str] = Field(default_factory=_intent_queries)
@@ -187,6 +188,8 @@ class Settings(BaseSettings):
     business_contact: str = ""
     # Free search API key for the buying-intent finder (tavily.com, 1,000 searches a month free).
     tavily_api_key: str = ""
+    # Second free option: exa.ai gives monthly free credit with no card.
+    exa_api_key: str = ""
 
     @property
     def recipients(self) -> list[str]:

@@ -27,7 +27,7 @@ from ..buyers import (
 from ..config import AppConfig
 from ..db import BuyerLeadRow, ListingRow
 from ..log import get_logger
-from . import get_session
+from . import csv_response, get_session
 
 log = get_logger(__name__)
 
@@ -255,12 +255,63 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
             summary=lead_summary,
         )
 
+    @app.get("/buyers.csv")
+    def buyers_csv(session: SessionDep) -> Response:
+        rows = session.scalars(select(BuyerLeadRow).order_by(BuyerLeadRow.created_at.desc())).all()
+        header = [
+            "created",
+            "kind",
+            "status",
+            "name",
+            "email",
+            "phone",
+            "zip",
+            "wants",
+            "budget_max",
+            "year_min",
+            "mileage_max",
+            "timeline",
+            "trade_in",
+            "channel",
+            "source",
+            "consent_contact",
+            "notes",
+        ]
+        body = [
+            [
+                r.created_at.date().isoformat(),
+                r.kind,
+                r.status,
+                r.name or "",
+                r.email or "",
+                r.phone or "",
+                r.zip or "",
+                r.wanted,
+                r.budget_max or "",
+                r.year_min or "",
+                r.mileage_max or "",
+                r.timeline or "",
+                r.trade_vehicle or "",
+                r.channel or "",
+                r.source,
+                "yes" if r.consent_contact else "no",
+                r.notes or "",
+            ]
+            for r in rows
+        ]
+        return csv_response("buyers.csv", header, body)
+
     @app.get("/buyers/new", response_class=HTMLResponse)
     def buyer_new(request: Request) -> HTMLResponse:
         return page(
-            request, "buyer_new.html", form={}, errors=[], timelines=TIMELINES, makes=makes,
+            request,
+            "buyer_new.html",
+            form={},
+            errors=[],
+            timelines=TIMELINES,
+            makes=makes,
             consent=consent_text(settings),
-        )  # fmt: skip
+        )
 
     @app.post("/buyers/new", response_model=None)
     async def buyer_create(request: Request, session: SessionDep) -> Response:
@@ -270,9 +321,14 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
         errors = data.errors(require_consent=False)
         if errors:
             return page(
-                request, "buyer_new.html", form=form, errors=errors, timelines=TIMELINES,
-                makes=makes, consent=consent_text(settings),
-            )  # fmt: skip
+                request,
+                "buyer_new.html",
+                form=form,
+                errors=errors,
+                timelines=TIMELINES,
+                makes=makes,
+                consent=consent_text(settings),
+            )
         lead = save_lead(session, data, settings)
         return RedirectResponse(f"/buyers/{lead.id}", status_code=303)
 
@@ -286,9 +342,15 @@ def register_buyer_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
             select(func.count()).select_from(ListingRow).where(ListingRow.status == "active")
         )
         return page(
-            request, "buyer.html", lead=lead, matches=matches, statuses=STATUSES,
-            timelines=TIMELINES, summary=lead_summary(lead), total_listings=total or 0,
-        )  # fmt: skip
+            request,
+            "buyer.html",
+            lead=lead,
+            matches=matches,
+            statuses=STATUSES,
+            timelines=TIMELINES,
+            summary=lead_summary(lead),
+            total_listings=total or 0,
+        )
 
     @app.post("/buyers/{lead_id}/status", response_model=None)
     def buyer_status(

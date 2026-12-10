@@ -1,0 +1,7 @@
+New cars for your buyers (came up since each person asked)
+{% for lead, cars in found %}
+{{ summary(lead) }}{% if lead.phone and lead.consent_contact %}, {{ lead.phone }}{% elif lead.email %}, {{ lead.email }}{% endif %}
+  {{ dashboard_url }}/buyers/{{ lead.id }}
+{% for car in cars %}  - {{ car.title }}: ${{ "{:,}".format(car.price) }}{% if car.mileage %}, {{ "{:,}".format(car.mileage) }} mi{% endif %}
+    {{ car.url }}
+{% endfor %}{% endfor %}

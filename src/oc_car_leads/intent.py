@@ -114,6 +114,50 @@ class TavilyProvider:
         return hits
 
 
+class ExaProvider:
+    """Exa search API. Free monthly credit, no card. https://exa.ai"""
+
+    URL = "https://api.exa.ai/search"
+
+    def __init__(self, api_key: str, client: httpx.Client | None = None) -> None:
+        if not api_key:
+            raise NotConfigured("EXA_API_KEY is empty in .env. Get a free key at https://exa.ai")
+        self.api_key = api_key
+        self.client = client or httpx.Client(timeout=30)
+
+    def search(self, query: str, *, domains: list[str], days: int) -> list[SearchHit]:
+        since = (utcnow() - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        response = self.client.post(
+            self.URL,
+            headers={"x-api-key": self.api_key},
+            json={
+                "query": query,
+                "numResults": 10,
+                "includeDomains": domains,
+                "startPublishedDate": since,
+                "contents": {"highlights": {"numSentences": 3}},
+            },
+        )
+        response.raise_for_status()
+        hits = []
+        for item in response.json().get("results", []):
+            url = str(item.get("url") or "")
+            if not url:
+                continue
+            snippet = " ".join(str(h) for h in item.get("highlights") or []) or str(
+                item.get("text") or ""
+            )
+            hits.append(
+                SearchHit(
+                    url=url,
+                    title=str(item.get("title") or ""),
+                    snippet=snippet[:1500],
+                    published_at=_parse_date(item.get("publishedDate")),
+                )
+            )
+        return hits
+
+
 def _parse_date(value: Any) -> datetime | None:
     if not value:
         return None
@@ -137,7 +181,17 @@ def _parse_date(value: Any) -> datetime | None:
 
 
 def build_provider(cfg: AppConfig) -> SearchProvider:
-    return TavilyProvider(cfg.settings.tavily_api_key)
+    choice = cfg.file.intent.provider
+    settings = cfg.settings
+    if choice == "exa" or (
+        choice == "auto" and not settings.tavily_api_key and settings.exa_api_key
+    ):
+        return ExaProvider(settings.exa_api_key)
+    if choice == "auto" and not settings.tavily_api_key:
+        raise NotConfigured(
+            "No search key yet: set TAVILY_API_KEY (app.tavily.com) or EXA_API_KEY (exa.ai) in .env"
+        )
+    return TavilyProvider(settings.tavily_api_key)
 
 
 def canonical_url(url: str) -> str:

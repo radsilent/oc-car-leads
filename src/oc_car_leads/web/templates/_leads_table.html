@@ -6,7 +6,7 @@
     {% for r in rows %}
       <tr>
         <td><span class="tier tier-{{ r.lead_tier }}">{{ r.lead_tier or "" }}</span><div class="muted">{{ r.lead_score }}</div></td>
-        <td><a href="/leads/{{ r.id }}">{{ r.title }}</a><div class="muted">first seen {{ r.first_seen.strftime("%b %d") }}</div></td>
+        <td><a href="/leads/{{ r.id }}">{{ r.title }}</a><div class="muted">{% if r.specs %}{{ r.specs }} &middot; {% endif %}first seen {{ r.first_seen.strftime("%b %d") }}</div></td>
         <td>{% if r.price %}${{ "{:,}".format(r.price) }}{% endif %}</td>
         <td>{% if r.mileage %}{{ "{:,}".format(r.mileage) }}{% endif %}</td>
         <td><ul class="reasons">{% for reason in r.deal_reasons %}<li>{{ reason }}</li>{% endfor %}</ul></td>

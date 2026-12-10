@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from ..config import AppConfig
 from ..db import IntentPostRow, get_meta
 from ..intent import INTENT_STATUSES, all_queries
-from . import get_session
+from . import csv_response, get_session
 
 PageFn = Callable[..., HTMLResponse]
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -43,7 +43,7 @@ def register_intent_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
         )
         intent_cfg = cfg.file.intent
         info: dict[str, Any] = {
-            "has_key": bool(cfg.settings.tavily_api_key),
+            "has_key": bool(cfg.settings.tavily_api_key or cfg.settings.exa_api_key),
             "total_queries": len(all_queries(intent_cfg)),
             "per_run": intent_cfg.max_queries_per_run,
             "runs_per_day": intent_cfg.runs_per_day,
@@ -60,6 +60,40 @@ def register_intent_routes(app: FastAPI, cfg: AppConfig, page: PageFn) -> None:
             filters={"status": status, "min_score": min_score, "model": model},
             info=info,
         )
+
+    @app.get("/intent.csv")
+    def intent_csv(session: SessionDep) -> Response:
+        rows = session.scalars(select(IntentPostRow).order_by(IntentPostRow.score.desc())).all()
+        header = [
+            "score",
+            "kind",
+            "model",
+            "budget",
+            "place",
+            "url",
+            "title",
+            "posted",
+            "found",
+            "status",
+            "notes",
+        ]
+        body = [
+            [
+                r.score,
+                r.kind,
+                r.model or "",
+                r.budget or "",
+                r.place or "",
+                r.url,
+                r.title,
+                r.published_at.date().isoformat() if r.published_at else "",
+                r.found_at.date().isoformat(),
+                r.status,
+                r.notes,
+            ]
+            for r in rows
+        ]
+        return csv_response("people-looking.csv", header, body)
 
     @app.post("/intent/{post_id}/status", response_class=HTMLResponse)
     def intent_status(

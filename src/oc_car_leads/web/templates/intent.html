@@ -12,6 +12,7 @@
   <ol style="margin:6px 0 0 18px;">
     <li>Sign up free at <b>app.tavily.com</b> (Google login works, no card). The free plan gives 1,000 searches a month.</li>
     <li>Copy the API key and add a line <code>TAVILY_API_KEY=</code> followed by the key to <code>.env</code> on the server.</li>
+    <li>Or use Exa instead: free key at <b>exa.ai</b>, line <code>EXA_API_KEY=</code> in <code>.env</code>.</li>
     <li>Restart the dashboard, or run <code>uv run leads intent</code> to search right away.</li>
   </ol>
 </div>
@@ -22,6 +23,7 @@
     <label>Model<select name="model"><option value="">Any</option>{% for m in models %}<option {% if filters.model == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
     <label>Min score<input type="number" name="min_score" value="{{ filters.min_score }}" min="0" max="100" style="width:80px"></label>
     <button>Filter</button>
+    <a href="/intent.csv" style="margin-left:auto;">Download CSV</a>
   </form>
 </div>
 <div class="card table-wrap">

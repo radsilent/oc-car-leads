@@ -1,5 +1,16 @@
 # Changelog
 
+
+## Unreleased
+
+- People looking: free search for public posts from people who want to buy a car, scored for
+  intent, model, budget, place and recency (Tavily or Exa free plans).
+- Buyer leads: public deal pages, buy and trade-in forms with recorded consent, manual entry,
+  vendor CSV import, channel tracking, and CSV export.
+- Email when a new car fits a buyer who already asked.
+- Drivetrain, fuel and engine from the NHTSA VIN decoder.
+- The app scrapes on start, restarts itself if it stops, and the public URL falls back to
+  localhost.run when Cloudflare rate-limits quick tunnels.
 ## 0.1.0 (2026-12-10)
 
 First release.

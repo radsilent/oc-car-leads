@@ -39,6 +39,13 @@ local place and how recent it is. The best ones are emailed. Aden opens the post
 - **Only search results are read** (title, link, snippet, date). The sites' own pages are not
   fetched, and nobody's phone number or email is collected. Reply on each site under its rules.
 - Run it now with `uv run leads intent`; the dashboard also runs it on its own schedule.
+- No Tavily key? Exa works too: put a free key from exa.ai in `.env` as `EXA_API_KEY`.
+
+**New cars for open buyers:** after every scrape, cars that fit a buyer who is still New,
+Contacted or Working, and that appeared after they asked, are emailed in one message, each car
+once. **VIN details:** drivetrain, fuel and engine come from the free NHTSA VIN decoder (no key),
+so "AWD" and "Hybrid" show on every car with a VIN. **CSV:** the Buyers and People looking pages
+each have a Download CSV link.
 
 ## Buyer leads
 

@@ -96,6 +96,12 @@ class ListingRow(Base):
     lead_tier: Mapped[str | None] = mapped_column(String(10))
     deal_reasons: Mapped[list[str]] = mapped_column(JSON, default=list)
     below_market_pct: Mapped[float | None] = mapped_column(Float)
+    # Filled from the free NHTSA VIN decoder.
+    drive_type: Mapped[str | None] = mapped_column(String(40))
+    body_class: Mapped[str | None] = mapped_column(String(60))
+    fuel_type: Mapped[str | None] = mapped_column(String(40))
+    engine: Mapped[str | None] = mapped_column(String(60))
+    vin_decoded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     comparable_median: Mapped[int | None] = mapped_column(Integer)
     scored_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
@@ -106,6 +112,16 @@ class ListingRow(Base):
     prices: Mapped[list[PriceHistoryRow]] = relationship(
         back_populates="listing", order_by="PriceHistoryRow.seen_at", cascade="all, delete-orphan"
     )
+
+    @property
+    def specs(self) -> str:
+        """Drivetrain, fuel and engine from the VIN, for example "AWD, Hybrid, 2.5L 4 cyl"."""
+        parts = [
+            self.drive_type,
+            self.fuel_type if self.fuel_type != "Gasoline" else None,
+            self.engine,
+        ]
+        return ", ".join(p for p in parts if p)
 
     @property
     def title(self) -> str:

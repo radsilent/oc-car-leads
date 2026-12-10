@@ -290,3 +290,65 @@ def notify_new_lead(session: Session, cfg: AppConfig, lead: BuyerLeadRow) -> boo
     sender.send(f"New lead: {lead_summary(lead)}", html, text, cfg.settings.recipients)
     lead.alerted = True
     return True
+
+
+OPEN_STATUSES = ("New", "Contacted", "Working")
+
+
+def new_matches(
+    session: Session, limit_per_lead: int = 10
+) -> list[tuple[BuyerLeadRow, list[ListingRow]]]:
+    """Cars that appeared since a buyer asked and that nobody has told Aden about yet."""
+    from .db import NotificationRow
+
+    found: list[tuple[BuyerLeadRow, list[ListingRow]]] = []
+    leads = session.scalars(
+        select(BuyerLeadRow)
+        .where(BuyerLeadRow.kind == "buy", BuyerLeadRow.status.in_(OPEN_STATUSES))
+        .order_by(BuyerLeadRow.created_at)
+    ).all()
+    for lead in leads:
+        kind = f"match:{lead.id}"
+        sent = set(
+            session.scalars(
+                select(NotificationRow.listing_id).where(NotificationRow.kind == kind)
+            ).all()
+        )
+        fresh = [
+            car
+            for car in matching_listings(session, lead, limit=50)
+            if car.id not in sent and car.first_seen >= lead.created_at
+        ][:limit_per_lead]
+        if fresh:
+            found.append((lead, fresh))
+    return found
+
+
+def notify_new_matches(session: Session, cfg: AppConfig) -> int:
+    """One email listing new cars for each open buyer. Returns how many cars were included."""
+    from .db import NotificationRow
+    from .notify import NotConfigured, build_sender, render
+
+    found = new_matches(session)
+    if not found:
+        return 0
+    try:
+        sender = build_sender(cfg.settings)
+    except NotConfigured as exc:
+        log.info("matches.alert_skipped", reason=str(exc))
+        return 0
+    html, text = render(
+        "matches",
+        found=found,
+        summary=lead_summary,
+        dashboard_url=cfg.settings.dashboard_url.rstrip("/"),
+    )
+    total = sum(len(cars) for _, cars in found)
+    subject = f"{total} new car{'s' if total != 1 else ''} for {len(found)} of your buyers"
+    sender.send(subject, html, text, cfg.settings.recipients)
+    for lead, cars in found:
+        for car in cars:
+            session.add(
+                NotificationRow(listing_id=car.id, kind=f"match:{lead.id}", price=car.price)
+            )
+    return total

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card counts">
   {% for s in statuses %}<span><strong>{{ counts.get(s, 0) }}</strong> {{ s }}</span>{% endfor %}
-  <a href="/buyers/new" style="float:right;">+ Add a lead by hand</a>
+  <a href="/buyers/new" style="float:right;">+ Add a lead by hand</a> &nbsp; <a href="/buyers.csv">Download CSV</a>
 </div>
 <form class="card filters" method="get" action="/buyers">
   <label>Status <select name="status"><option value="">Any</option>{% for s in statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>

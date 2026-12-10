@@ -1,0 +1,12 @@
+{% include "_layout_top.html" %}
+<h1 style="font-size:20px;margin:0 0 4px 0;">New cars for your buyers</h1>
+<p style="font-size:14px;color:#4a5568;margin:0 0 16px 0;">These came up since each person asked. Good moment to get back in touch.</p>
+{% for lead, cars in found %}
+<div style="border-top:1px solid #e3e6ea;padding:10px 0;">
+  <p style="font-size:15px;margin:0 0 6px 0;"><a href="{{ dashboard_url }}/buyers/{{ lead.id }}" style="color:#1d4ed8;"><b>{{ summary(lead) }}</b></a>{% if lead.phone and lead.consent_contact %} &middot; {{ lead.phone }}{% elif lead.email %} &middot; {{ lead.email }}{% endif %}</p>
+  {% for car in cars %}
+  <p style="font-size:14px;margin:0 0 4px 12px;"><a href="{{ car.url }}" style="color:#1d4ed8;">{{ car.title }}</a>: ${{ "{:,}".format(car.price) }}{% if car.mileage %}, {{ "{:,}".format(car.mileage) }} mi{% endif %}{% if car.city %}, {{ car.city }}{% endif %}{% if car.lead_tier %} ({{ car.lead_tier }}){% endif %}</p>
+  {% endfor %}
+</div>
+{% endfor %}
+{% include "_layout_bottom.html" %}

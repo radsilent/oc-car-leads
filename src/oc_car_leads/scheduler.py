@@ -12,6 +12,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
+from .buyers import notify_new_matches
 from .config import AppConfig
 from .db import RunRow, SessionFactory, session_scope
 from .log import get_logger
@@ -24,8 +25,16 @@ log = get_logger(__name__)
 def scrape_and_alert(cfg: AppConfig, factory: SessionFactory) -> None:
     run_id = run_scrape(cfg, factory)
     try:
+        from .vin import enrich_vins
+
+        with session_scope(factory) as session:
+            enrich_vins(session, cfg)
+    except Exception as exc:  # details are a bonus; never block alerts on them
+        log.warning("vin.skipped", error=str(exc))
+    try:
         with session_scope(factory) as session:
             sent = notify_instant(session, cfg)
+            sent += notify_new_matches(session, cfg)
             run = session.get(RunRow, run_id)
             if run is not None:
                 run.emails_sent = sent
