@@ -1,0 +1,7 @@
+{% extends "public_base.html" %}
+{% block title %}Thanks: {{ business }}{% endblock %}
+{% block content %}
+<h1>Thanks, we have your request.</h1>
+<p class="lead">{% if kind == "sell" %}We will look at what cars like yours sell for in {{ region }} and get back to you, usually within a day.{% else %}We are already checking local listings for you and will be in touch, usually within a day.{% endif %}</p>
+<p><a class="btn secondary" href="/deals">See today's local deals</a></p>
+{% endblock %}

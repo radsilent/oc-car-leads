@@ -36,11 +36,16 @@ bash "$(dirname "$0")/open-dashboard.sh" || true
 
 echo "Opening the tunnel. Look for the https://...trycloudflare.com line below."
 echo "Keep this window open; closing it takes the URL down (the dashboard keeps running)."
-# Cloudflare rate-limits new quick tunnels (HTTP 429); wait and try again a few times.
-for attempt in 1 2 3 4 5 6; do
-  cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8000 && exit 0
-  echo "Tunnel did not start (attempt $attempt of 6). Trying again in 2 minutes."
-  sleep 120
+# Two free, account-free tunnel services. Cloudflare first; when it rate-limits new quick
+# tunnels (HTTP 429), fall back to localhost.run over SSH. Each keeps running until closed.
+while true; do
+  echo "Trying Cloudflare quick tunnel..."
+  cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8000 || true
+  if command -v ssh >/dev/null 2>&1; then
+    echo "Trying localhost.run (look for the https://....lhr.life line)..."
+    ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes \
+      -R 80:127.0.0.1:8000 nokey@localhost.run || true
+  fi
+  echo "Tunnel closed or failed. Retrying in 60 seconds (Ctrl+C to stop)."
+  sleep 60
 done
-echo "Could not open a public URL right now. The dashboard still works at http://localhost:8000"
-exit 1

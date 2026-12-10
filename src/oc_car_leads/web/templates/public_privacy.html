@@ -1,0 +1,12 @@
+{% extends "public_base.html" %}
+{% block title %}Privacy: {{ business }}{% endblock %}
+{% block content %}
+<h1>Privacy notice</h1>
+<div class="card">
+<p><strong>What we collect.</strong> Only what you type into our forms: your name, contact details, ZIP code, the car you want or want to sell, and your message. We also note which link brought you here (for example a search result or a post) so we know which ads and posts work.</p>
+<p><strong>What we do with it.</strong> We use it to find cars for you and to contact you about your search. We do not sell your information. We contact you by phone or text only if you ticked the consent box.</p>
+<p><strong>Cookies.</strong> These pages set no tracking cookies.</p>
+<p><strong>Your choices.</strong> Reply STOP to any text, or ask us to delete your information at any time{% if contact %} at {{ contact }}{% endif %}. California residents have the right to know, correct and delete their personal information.</p>
+<p><strong>Listings.</strong> Prices and details on our deal pages come from public listings and may change or sell at any time.</p>
+</div>
+{% endblock %}

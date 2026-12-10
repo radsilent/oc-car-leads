@@ -1,0 +1,18 @@
+{% extends "public_base.html" %}
+{% block title %}Used car deals in {{ region }}: {{ business }}{% endblock %}
+{% block description %}Today's best priced used cars in {{ region }}, checked against similar local listings. Free help to find and negotiate yours.{% endblock %}
+{% block content %}
+<h1>Used car deals in {{ region }}</h1>
+<p class="lead">We check every local listing against similar cars nearby and flag the ones priced well. Pick a model, or <a href="/buy{% if ref %}?ref={{ ref }}{% endif %}">tell us what you want</a>.</p>
+<div class="cars">
+{% for m in models %}
+  <a class="card car" href="/deals/{{ m.slug }}{% if ref %}?ref={{ ref }}{% endif %}" style="text-decoration:none;color:inherit;">
+    <h3>{{ m.make }} {{ m.model }}</h3>
+    <div class="muted">{{ m.count }} for sale nearby</div>
+    <div class="price">from ${{ "{:,}".format(m.from) }}</div>
+  </a>
+{% else %}
+  <p class="muted">Checking listings now. Come back in a few minutes.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+New {{ "seller" if lead.kind == "sell" else "buyer" }} lead
+{{ summary }}
+
+{% if lead.phone %}Phone: {{ lead.phone }}
+{% endif %}{% if lead.email %}Email: {{ lead.email }}
+{% endif %}{% if lead.zip %}ZIP: {{ lead.zip }}
+{% endif %}{% if timeline %}Timeline: {{ timeline }}
+{% endif %}{% if lead.has_trade_in %}Trade-in: {{ lead.trade_vehicle or "Yes" }}
+{% endif %}Consent to contact: {{ "Yes" if lead.consent_contact else "No: email only, no calls or texts" }}
+{% if lead.message %}
+Message: {{ lead.message }}
+{% endif %}{% if matches %}
+Cars that fit right now:
+{% for car in matches %}- {{ car.title }}: ${{ "{:,}".format(car.price) }}{% if car.mileage %}, {{ "{:,}".format(car.mileage) }} mi{% endif %}
+  {{ car.url }}
+{% endfor %}{% endif %}
+Open the lead: {{ dashboard_url }}/buyers/{{ lead.id }}

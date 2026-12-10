@@ -26,6 +26,31 @@ sources are all configuration.
 - [Troubleshooting](#troubleshooting)
 - [Responsible use and terms of service](#responsible-use-and-terms-of-service)
 
+## Buyer leads
+
+The app also collects **buyer leads**: people who ask for help buying, selling or trading in a
+car. Every lead comes from the person themselves, with their consent recorded.
+
+- **Public pages** (no password, even when `DASHBOARD_PASSWORD` is set):
+  - `/deals` and `/deals/<make>-<model>`: local deal pages built from the live listings (facts
+    only, no photos or seller names). Search engines can index them (`/sitemap.xml`,
+    `/robots.txt`). Every car has an "I want this one" button.
+  - `/buy`: "Tell us the car you want" form. `/sell`: sell or trade-in form.
+  - `/privacy`: the privacy notice. Calls and texts need the consent box (TCPA); the exact
+    wording and time are stored with the lead.
+- **Channels:** add `?ref=craigslist` (or `utm_source=`) to any public link and leads from it
+  are tagged, so you can see which posts and groups work. The Buyers page lists ready links.
+- **Dashboard → Buyers:** every lead with the cars that fit their model, budget, year and miles
+  right now, a status (New, Contacted, Working, Won, Lost, Do not contact) and notes. Add people
+  who reached out elsewhere with "Add a lead by hand".
+- **Email alert** for every new lead, with the best matching cars.
+- **Vendor leads:** `uv run leads buyers import leads.csv`. Rows without a yes in a
+  consent/opt_in column are marked "Do not contact" unless you pass `--consent-confirmed`.
+
+Set `BUSINESS_NAME` and `BUSINESS_CONTACT` in `.env`; they appear on the public pages and in the
+consent wording. In California, charging buyers a fee to find a car needs a dealer license with
+the auto broker endorsement.
+
 ## How it works
 
 ```mermaid

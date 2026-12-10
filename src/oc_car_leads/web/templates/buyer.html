@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+<p><a href="/buyers">Back to buyers</a></p>
+<div class="card">
+  <div class="muted">{{ "Selling / trade-in" if lead.kind == "sell" else "Buying" }} &middot; came from {{ lead.channel or lead.source }} &middot; {{ lead.created_at.strftime("%b %d, %Y %H:%M") }} UTC</div>
+  <h1 style="margin:4px 0;">{{ summary }}</h1>
+  <p>
+    {% if lead.phone %}<strong>Phone:</strong> {{ lead.phone }} &nbsp; {% endif %}
+    {% if lead.email %}<strong>Email:</strong> <a href="mailto:{{ lead.email }}">{{ lead.email }}</a> &nbsp; {% endif %}
+    {% if lead.zip %}<strong>ZIP:</strong> {{ lead.zip }}{% endif %}
+  </p>
+  <p class="muted">
+    {% if lead.budget_max %}Budget up to ${{ "{:,}".format(lead.budget_max) }}. {% endif %}
+    {% if lead.year_min %}{{ lead.year_min }} or newer. {% endif %}
+    {% if lead.mileage_max %}Under {{ "{:,}".format(lead.mileage_max) }} miles. {% endif %}
+    {% if lead.timeline %}{{ timelines.get(lead.timeline, "") }}. {% endif %}
+    {% if lead.has_trade_in %}Trade-in: {{ lead.trade_vehicle or "yes" }}{% if lead.trade_mileage %}, {{ "{:,}".format(lead.trade_mileage) }} mi{% endif %}.{% endif %}
+  </p>
+  {% if lead.message %}<p style="background:#f6f7f9;padding:10px;border-radius:6px;">{{ lead.message }}</p>{% endif %}
+  {% if lead.source_url %}<p class="muted">Original post: <a href="{{ lead.source_url }}" rel="noopener" target="_blank">{{ lead.source_url }}</a> (reply there)</p>{% endif %}
+  {% if lead.consent_contact %}
+  <p class="ok">Agreed to calls, texts and email on {{ lead.consent_at.strftime("%b %d, %Y %H:%M") if lead.consent_at else "" }} UTC.</p>
+  {% else %}
+  <p class="bad">No consent for calls or texts. Email only{% if lead.source == "manual" %}, or reply where they posted{% endif %}.</p>
+  {% endif %}
+</div>
+{% if lead.kind == "buy" %}
+<div class="card table-wrap">
+  <h2 style="margin-top:0;font-size:16px;">Cars that fit ({{ matches|length }} best of {{ total_listings }} active listings)</h2>
+  <table>
+    <thead><tr><th>Tier</th><th>Car</th><th>Price</th><th>Miles</th><th>Why</th><th>Seller</th></tr></thead>
+    <tbody>
+    {% for car in matches %}
+      <tr>
+        <td class="tier tier-{{ car.lead_tier }}">{{ car.lead_tier or "" }}</td>
+        <td><a href="/leads/{{ car.id }}">{{ car.title }}</a></td>
+        <td>${{ "{:,}".format(car.price) }}</td>
+        <td>{{ "{:,}".format(car.mileage) if car.mileage else "" }}</td>
+        <td><ul class="reasons">{% for reason in car.deal_reasons[:2] %}<li>{{ reason }}</li>{% endfor %}</ul></td>
+        <td class="muted">{{ car.seller_name or "" }}{% if car.city %}, {{ car.city }}{% endif %} &middot; <a href="{{ car.url }}" target="_blank" rel="noopener">listing</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Nothing fits yet. Check the budget and model, or add the model to search.models in config.yaml so it gets scraped.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<div class="card">
+  <h2 style="margin-top:0;font-size:16px;">Status and notes</h2>
+  <form method="post" action="/buyers/{{ lead.id }}/status" hx-post="/buyers/{{ lead.id }}/status" hx-target="#saved" hx-swap="innerHTML">
+    <label>Status <select name="status">{% for s in statuses %}<option {% if lead.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label style="margin-top:10px;">Notes <textarea name="notes" rows="4" cols="60">{{ lead.notes }}</textarea></label>
+    <p><button type="submit">Save</button> <span id="saved" class="ok"></span></p>
+  </form>
+</div>
+{% endblock %}

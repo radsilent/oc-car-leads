@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Buyers{% endblock %}
+{% block content %}
+<div class="card counts">
+  {% for s in statuses %}<span><strong>{{ counts.get(s, 0) }}</strong> {{ s }}</span>{% endfor %}
+  <a href="/buyers/new" style="float:right;">+ Add a lead by hand</a>
+</div>
+<form class="card filters" method="get" action="/buyers">
+  <label>Status <select name="status"><option value="">Any</option>{% for s in statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Type <select name="kind"><option value="">Any</option><option value="buy" {% if filters.kind == "buy" %}selected{% endif %}>Buying</option><option value="sell" {% if filters.kind == "sell" %}selected{% endif %}>Selling / trade-in</option></select></label>
+  <label>Came from <select name="source"><option value="">Any</option>{% for s in sources %}<option {% if filters.source == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <button type="submit">Filter</button>
+</form>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>When</th><th>Who</th><th>Wants</th><th>Timeline</th><th>Contact</th><th>Matches</th><th>Channel</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="muted">{{ r.created_at.strftime("%b %d %H:%M") }}</td>
+        <td><a href="/buyers/{{ r.id }}">{{ r.name }}</a>{% if r.zip %}<div class="muted">{{ r.zip }}</div>{% endif %}</td>
+        <td>{{ summary(r).split(" wants ", 1)[-1] }}</td>
+        <td class="muted">{{ timelines.get(r.timeline or "", "") }}</td>
+        <td class="muted">{{ r.phone or "" }}{% if r.phone and r.email %}<br>{% endif %}{{ r.email or "" }}{% if not r.consent_contact %}<div class="bad">No call/text consent</div>{% endif %}</td>
+        <td>{% if r.kind == "buy" %}{{ match_counts[r.id] }}{% endif %}</td>
+        <td class="muted">{{ r.channel or r.source }}</td>
+        <td>{{ r.status }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">No buyer leads yet. Share the links below to start getting them.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;font-size:16px;">Links to share</h2>
+  <p class="muted">Each link tags leads with where they came from, so you can see which channel works. Post the deals page in local groups and on Craigslist, Nextdoor or Facebook (follow each site's rules), and put it in your email signature and Google Business Profile.</p>
+  {% set base = request.base_url|string %}
+  <ul class="muted">
+    {% for ch in ["google", "craigslist", "facebook", "nextdoor", "instagram", "referral", "email"] %}
+    <li><strong>{{ ch }}</strong>: {{ base }}deals?ref={{ ch }} &nbsp;&middot;&nbsp; {{ base }}buy?ref={{ ch }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -140,6 +140,10 @@ class Settings(BaseSettings):
     dashboard_url: str = "http://localhost:8000"
     # When set, the dashboard asks for this password (any username) before showing anything.
     dashboard_password: str = ""
+    # Shown on the public buyer pages and in the consent wording. Use your own name or business.
+    business_name: str = "OC Car Finder"
+    # Where people can reach you or ask to be removed (shown on the privacy page).
+    business_contact: str = ""
 
     @property
     def recipients(self) -> list[str]:

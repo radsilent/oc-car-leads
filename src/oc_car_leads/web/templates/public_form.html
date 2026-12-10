@@ -1,0 +1,57 @@
+{% extends "public_base.html" %}
+{% block title %}{% if kind == "sell" %}Sell or trade in your car{% else %}Find me a car{% endif %}: {{ business }}{% endblock %}
+{% block content %}
+{% if kind == "sell" %}
+<h1>Sell or trade in your car</h1>
+<p class="lead">Tell us about your car. We will tell you what it is worth locally and help you sell it or use it toward your next one.</p>
+{% else %}
+<h1>Tell us the car you want. We will find the best local deal.</h1>
+<p class="lead">Free. We watch every {{ region }} listing for your model and budget and tell you when a good one shows up.</p>
+{% endif %}
+{% if errors %}<div class="errors card">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<form class="card" method="post" action="/{{ kind }}">
+  <input type="hidden" name="channel" value="{{ form.channel or '' }}">
+  <input type="hidden" name="listing_id" value="{{ form.listing_id or '' }}">
+  <label class="hp">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+  {% if kind == "buy" %}
+  <div class="row">
+    <label>Make
+      <select name="wanted_make"><option value="">Any</option>{% for m in makes %}<option {% if form.wanted_make == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    </label>
+    <label>Model <input name="wanted_model" value="{{ form.wanted_model or '' }}" placeholder="RAV4, Camry, Tacoma..."></label>
+  </div>
+  <div class="row">
+    <label>Most you want to spend ($) <input name="budget_max" inputmode="numeric" value="{{ form.budget_max or '' }}" placeholder="30000"></label>
+    <label>Oldest model year <input name="year_min" inputmode="numeric" value="{{ form.year_min or '' }}" placeholder="2019"></label>
+  </div>
+  <div class="row">
+    <label>When do you want to buy?
+      <select name="timeline">{% for key, label in timelines.items() %}<option value="{{ key }}" {% if form.timeline == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label>Most miles <input name="mileage_max" inputmode="numeric" value="{{ form.mileage_max or '' }}" placeholder="60000"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="has_trade_in" {% if form.has_trade_in %}checked{% endif %}> I have a car to trade in</label>
+  {% endif %}
+  {% if kind == "sell" %}
+  <div class="row">
+    <label>Your car (year, make, model) <input name="trade_vehicle" value="{{ form.trade_vehicle or '' }}" placeholder="2018 Toyota Camry SE"></label>
+    <label>Miles <input name="trade_mileage" inputmode="numeric" value="{{ form.trade_mileage or '' }}"></label>
+  </div>
+  <label>Are you also buying?
+    <select name="timeline">{% for key, label in timelines.items() %}<option value="{{ key }}" {% if form.timeline == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </label>
+  {% endif %}
+  <label>Anything else? <textarea name="message" rows="3">{{ form.message or '' }}</textarea></label>
+  <div class="row">
+    <label>Your name <input name="name" autocomplete="name" value="{{ form.name or '' }}" required></label>
+    <label>ZIP code <input name="zip" inputmode="numeric" autocomplete="postal-code" value="{{ form.zip or '' }}"></label>
+  </div>
+  <div class="row">
+    <label>Email <input name="email" type="email" autocomplete="email" value="{{ form.email or '' }}"></label>
+    <label>Mobile phone <input name="phone" type="tel" autocomplete="tel" value="{{ form.phone or '' }}"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="consent" {% if form.consent %}checked{% endif %}> <span>{{ consent }}</span></label>
+  <p class="muted">Required if you give a phone number. See our <a href="/privacy">privacy notice</a>.</p>
+  <button type="submit">{% if kind == "sell" %}Get my car's value{% else %}Find my car{% endif %}</button>
+</form>
+{% endblock %}

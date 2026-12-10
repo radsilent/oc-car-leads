@@ -21,6 +21,10 @@ from ..models import LeadStatus
 
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 TIERS = ["HOT", "WARM", "WATCH"]
+# Pages anyone may open, even when DASHBOARD_PASSWORD is set: the public buyer forms.
+PUBLIC_PATHS = {
+    "/healthz", "/buy", "/sell", "/thanks", "/privacy", "/deals", "/sitemap.xml", "/robots.txt",
+}  # fmt: skip
 SECRET_FIELDS = (
     "smtp_password",
     "dashboard_password",
@@ -99,7 +103,12 @@ def create_app(cfg: AppConfig, factory: SessionFactory) -> FastAPI:
         async def require_password(
             request: Request, call_next: Callable[[Request], Awaitable[Response]]
         ) -> Response:
-            if request.url.path == "/healthz" or _password_ok(request, password):
+            path = request.url.path
+            if (
+                path in PUBLIC_PATHS
+                or path.startswith("/deals/")
+                or _password_ok(request, password)
+            ):
                 return await call_next(request)
             return Response(
                 "Password required",
@@ -115,6 +124,10 @@ def create_app(cfg: AppConfig, factory: SessionFactory) -> FastAPI:
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "ok"}
+
+    from .buyer_routes import register_buyer_routes
+
+    register_buyer_routes(app, cfg, page)
 
     @app.get("/", response_class=HTMLResponse)
     def leads(

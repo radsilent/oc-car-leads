@@ -1,0 +1,24 @@
+{% extends "public_base.html" %}
+{% block title %}{{ m.make }} {{ m.model }} deals in {{ region }}: {{ business }}{% endblock %}
+{% block description %}{{ m.count }} used {{ m.make }} {{ m.model }} for sale in {{ region }} from ${{ "{:,}".format(m.from) }}. See which are priced below similar cars and get free help buying one.{% endblock %}
+{% block content %}
+<p class="muted"><a href="/deals{% if ref %}?ref={{ ref }}{% endif %}">All local deals</a></p>
+<h1>Used {{ m.make }} {{ m.model }} deals in {{ region }}</h1>
+<p class="lead">{{ m.count }} for sale nearby, from ${{ "{:,}".format(m.from) }}. Best priced first. Tap one and we will check it out and help you get it for less.</p>
+<div class="cars">
+{% for car in cars %}
+  <div class="card car">
+    <h3>{{ car.year }} {{ car.make }} {{ car.model }}</h3>
+    <div class="muted">{{ car.trim or "" }}</div>
+    <div class="price">${{ "{:,}".format(car.price) }}</div>
+    <div class="muted">{% if car.mileage %}{{ "{:,}".format(car.mileage) }} miles{% endif %}{% if car.city %} &middot; {{ car.city }} area{% endif %}</div>
+    {% if car.below_market_pct and car.below_market_pct >= 5 %}<span class="tag">{{ "%.0f"|format(car.below_market_pct) }}% below similar cars</span>{% elif car.deal_badge in ("great", "good") %}<span class="tag">Priced well</span>{% endif %}
+    <p style="margin:10px 0 0;"><a class="btn" href="/buy?listing={{ car.id }}{% if ref %}&ref={{ ref }}{% endif %}">I want this one</a></p>
+  </div>
+{% endfor %}
+</div>
+<div class="card" style="margin-top:16px;">
+  <strong>Not quite right?</strong> <span class="muted">Tell us the year, budget and miles you want and we will watch for it.</span>
+  <p style="margin:10px 0 0;"><a class="btn secondary" href="/buy?wanted_make={{ m.make }}&wanted_model={{ m.model }}{% if ref %}&ref={{ ref }}{% endif %}">Watch for a {{ m.model }}</a></p>
+</div>
+{% endblock %}

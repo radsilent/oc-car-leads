@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add a lead{% endblock %}
+{% block content %}
+<p><a href="/buyers">Back to buyers</a></p>
+<div class="card">
+  <h1 style="margin-top:0;font-size:20px;">Add a lead by hand</h1>
+  <p class="muted">For people who reached out to you: a referral, a reply to your post, someone who asked in a group. Paste the post link so you can reply there. Only tick consent if they agreed to calls or texts.</p>
+  {% if errors %}<p class="bad">{{ errors|join(" ") }}</p>{% endif %}
+  <form method="post" action="/buyers/new" class="filters" style="flex-direction:column;align-items:stretch;max-width:640px;">
+    <label>Type <select name="kind"><option value="buy">Buying</option><option value="sell" {% if form.kind == "sell" %}selected{% endif %}>Selling / trade-in</option></select></label>
+    <label>Name <input name="name" value="{{ form.name or '' }}" required></label>
+    <label>Email <input name="email" value="{{ form.email or '' }}"></label>
+    <label>Phone <input name="phone" value="{{ form.phone or '' }}"></label>
+    <label>ZIP <input name="zip" value="{{ form.zip or '' }}"></label>
+    <label>Make <select name="wanted_make"><option value="">Any</option>{% for m in makes %}<option {% if form.wanted_make == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Model <input name="wanted_model" value="{{ form.wanted_model or '' }}"></label>
+    <label>Budget up to ($) <input name="budget_max" value="{{ form.budget_max or '' }}"></label>
+    <label>Oldest year <input name="year_min" value="{{ form.year_min or '' }}"></label>
+    <label>Timeline <select name="timeline">{% for key, label in timelines.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>Their car to sell or trade <input name="trade_vehicle" value="{{ form.trade_vehicle or '' }}"></label>
+    <label>Where they posted (link) <input name="source_url" value="{{ form.source_url or '' }}"></label>
+    <label>Channel <input name="channel" value="{{ form.channel or '' }}" placeholder="reddit, facebook, referral"></label>
+    <label>Notes from them <textarea name="message" rows="3">{{ form.message or '' }}</textarea></label>
+    <label style="flex-direction:row;gap:8px;align-items:center;"><input type="checkbox" name="consent"> They agreed to: {{ consent }}</label>
+    <p><button type="submit">Save lead</button></p>
+  </form>
+</div>
+{% endblock %}

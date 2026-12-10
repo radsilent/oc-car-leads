@@ -1,0 +1,20 @@
+{% include "_layout_top.html" %}
+<h1 style="font-size:20px;margin:0 0 4px 0;">New {{ "seller" if lead.kind == "sell" else "buyer" }} lead</h1>
+<p style="font-size:15px;margin:0 0 12px 0;">{{ summary }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 14px 0;">
+  {% if lead.phone %}<tr><td style="padding:2px 12px 2px 0;color:#5b6474;">Phone</td><td>{{ lead.phone }}</td></tr>{% endif %}
+  {% if lead.email %}<tr><td style="padding:2px 12px 2px 0;color:#5b6474;">Email</td><td>{{ lead.email }}</td></tr>{% endif %}
+  {% if lead.zip %}<tr><td style="padding:2px 12px 2px 0;color:#5b6474;">ZIP</td><td>{{ lead.zip }}</td></tr>{% endif %}
+  {% if timeline %}<tr><td style="padding:2px 12px 2px 0;color:#5b6474;">Timeline</td><td>{{ timeline }}</td></tr>{% endif %}
+  {% if lead.has_trade_in %}<tr><td style="padding:2px 12px 2px 0;color:#5b6474;">Trade-in</td><td>{{ lead.trade_vehicle or "Yes" }}{% if lead.trade_mileage %}, {{ "{:,}".format(lead.trade_mileage) }} mi{% endif %}</td></tr>{% endif %}
+  <tr><td style="padding:2px 12px 2px 0;color:#5b6474;">Consent to contact</td><td>{{ "Yes" if lead.consent_contact else "No: email only, no calls or texts" }}</td></tr>
+</table>
+{% if lead.message %}<p style="font-size:14px;background:#f6f7f9;padding:10px;border-radius:6px;margin:0 0 14px 0;">{{ lead.message }}</p>{% endif %}
+{% if matches %}
+<h2 style="font-size:16px;margin:0 0 8px 0;">Cars that fit right now</h2>
+{% for car in matches %}
+<p style="font-size:14px;margin:0 0 8px 0;"><a href="{{ car.url }}" style="color:#1d4ed8;">{{ car.title }}</a>: ${{ "{:,}".format(car.price) }}{% if car.mileage %}, {{ "{:,}".format(car.mileage) }} mi{% endif %}{% if car.seller_name %}, {{ car.seller_name }}{% endif %}{% if car.lead_tier %} ({{ car.lead_tier }}){% endif %}</p>
+{% endfor %}
+{% endif %}
+<p style="margin:16px 0 0 0;"><a href="{{ dashboard_url }}/buyers/{{ lead.id }}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-size:14px;">Open the lead</a></p>
+{% include "_layout_bottom.html" %}

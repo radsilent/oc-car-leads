@@ -13,6 +13,7 @@ from typing import Any
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -160,6 +161,57 @@ class MetaRow(Base):
 
 
 SessionFactory = sessionmaker[OrmSession]
+
+
+class BuyerLeadRow(Base):
+    """A person who asked for help buying a car (or selling or trading one in).
+
+    Only people who contacted us (the public forms), people Aden adds by hand after they reached
+    out, and vendor leads that came with consent are stored here. Contact consent is recorded with
+    the exact wording shown and the time it was given.
+    """
+
+    __tablename__ = "buyer_leads"
+    __table_args__ = (
+        Index("ix_buyer_leads_status", "status"),
+        Index("ix_buyer_leads_created", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    kind: Mapped[str] = mapped_column(String(10), default="buy")  # buy | sell
+    source: Mapped[str] = mapped_column(String(20), default="form")  # form | manual | vendor
+    source_url: Mapped[str | None] = mapped_column(Text)
+    # Where the person came from: utm_source or ?ref= on the link they used (google, craigslist...).
+    channel: Mapped[str | None] = mapped_column(String(60))
+    # The listing they asked about, when they came from a deal page.
+    listing_id: Mapped[int | None] = mapped_column(ForeignKey("listings.id"))
+    name: Mapped[str] = mapped_column(String(120), default="")
+    email: Mapped[str | None] = mapped_column(String(200))
+    phone: Mapped[str | None] = mapped_column(String(40))
+    zip: Mapped[str | None] = mapped_column(String(10))
+    wanted_make: Mapped[str | None] = mapped_column(String(60))
+    wanted_model: Mapped[str | None] = mapped_column(String(80))
+    year_min: Mapped[int | None] = mapped_column(Integer)
+    mileage_max: Mapped[int | None] = mapped_column(Integer)
+    budget_max: Mapped[int | None] = mapped_column(Integer)
+    timeline: Mapped[str | None] = mapped_column(String(20))
+    has_trade_in: Mapped[bool] = mapped_column(Boolean, default=False)
+    trade_vehicle: Mapped[str | None] = mapped_column(String(160))
+    trade_mileage: Mapped[int | None] = mapped_column(Integer)
+    message: Mapped[str] = mapped_column(Text, default="")
+    consent_contact: Mapped[bool] = mapped_column(Boolean, default=False)
+    consent_text: Mapped[str] = mapped_column(Text, default="")
+    consent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    status: Mapped[str] = mapped_column(String(20), default="New")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    alerted: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    @property
+    def wanted(self) -> str:
+        parts = [self.wanted_make or "", self.wanted_model or ""]
+        text = " ".join(p for p in parts if p).strip()
+        return text or "Any car"
 
 
 def make_engine(database_url: str) -> Engine:

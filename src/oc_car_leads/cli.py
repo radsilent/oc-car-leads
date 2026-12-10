@@ -17,6 +17,8 @@ from .log import configure_logging, get_logger
 app = typer.Typer(help="Find, score and alert on car listing leads.", no_args_is_help=True)
 db_app = typer.Typer(help="Database maintenance.")
 app.add_typer(db_app, name="db")
+buyers_app = typer.Typer(help="Buyer leads: people who asked for help buying or selling.")
+app.add_typer(buyers_app, name="buyers")
 log = get_logger(__name__)
 
 ConfigOpt = Annotated[Path | None, typer.Option("--config", "-c", help="Path to config.yaml")]
@@ -173,6 +175,54 @@ def list_sources() -> None:
 
     for name, cls in sorted(available_sources().items()):
         typer.echo(f"{name}: {cls.__module__}")
+
+
+@buyers_app.command("import")
+def buyers_import(
+    path: Annotated[Path, typer.Argument(help="CSV file from a lead vendor")],
+    consent_confirmed: Annotated[
+        bool,
+        typer.Option(
+            "--consent-confirmed",
+            help="The vendor guarantees every row agreed to be contacted (TCPA). Without this, "
+            "only rows with a yes in a consent/opt_in column may be called or texted.",
+        ),
+    ] = False,
+    config: ConfigOpt = None,
+) -> None:
+    """Import purchased buyer leads from a CSV file."""
+    from .buyers import import_vendor_file
+
+    cfg, factory = _setup(config)
+    with session_scope(factory) as session:
+        imported, skipped, messages = import_vendor_file(
+            session, path, cfg.settings, consent_confirmed=consent_confirmed
+        )
+    for message in messages[:20]:
+        typer.echo(f"  {message}")
+    typer.echo(f"Imported {imported} leads, skipped {skipped}.")
+
+
+@buyers_app.command("list")
+def buyers_list(
+    status: Annotated[str, typer.Option(help="Only this status, e.g. New")] = "",
+    config: ConfigOpt = None,
+) -> None:
+    """List buyer leads with how many current listings match each one."""
+    from .buyers import lead_summary, matching_listings
+    from .db import BuyerLeadRow
+
+    _cfg, factory = _setup(config)
+    with session_scope(factory) as session:
+        query = select(BuyerLeadRow).order_by(BuyerLeadRow.created_at.desc())
+        if status:
+            query = query.where(BuyerLeadRow.status == status)
+        rows = session.scalars(query).all()
+        for row in rows:
+            matches = len(matching_listings(session, row, limit=50))
+            typer.echo(f"#{row.id} [{row.status}] {lead_summary(row)} ({matches} matches)")
+        if not rows:
+            typer.echo("No buyer leads yet.")
 
 
 @db_app.command("upgrade")
