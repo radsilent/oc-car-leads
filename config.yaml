@@ -1,0 +1,90 @@
+# oc-car-leads configuration. Secrets never go here: they live in .env (see .env.example).
+# Adding a region, make or source should only need changes in this file
+# (plus one adapter file for a brand new source).
+
+region:
+  name: "Orange County, CA"
+  # Searches run once per ZIP; overlapping results are deduplicated.
+  zips:
+    - "92618" # Irvine
+    - "92805" # Anaheim
+    - "92701" # Santa Ana
+    - "92648" # Huntington Beach
+    - "92626" # Costa Mesa
+    - "92691" # Mission Viejo
+    - "92677" # Laguna Niguel
+    - "92832" # Fullerton
+    - "92868" # Orange
+    - "92660" # Newport Beach
+  radius_miles: 25
+
+search:
+  makes: ["Toyota"]
+  # Empty list = every model. Example allowlist:
+  # [Camry, Corolla, RAV4, Tacoma, Tundra, 4Runner, Highlander, Prius]
+  models: []
+  year_min: null
+  year_max: null
+  mileage_max: null
+  price_min: null
+  price_max: null
+  # Any of: new, used, cpo
+  conditions: ["used", "cpo"]
+
+sources:
+  cargurus:
+    enabled: true
+    options:
+      # CarGurus make ids used in its search URLs (m7 = Toyota). Add one per extra make.
+      make_ids:
+        toyota: m7
+  cars_com:
+    enabled: true
+    options: {}
+
+fetch:
+  # Honest, identifiable User-Agent. Change the contact text to something that reaches you.
+  user_agent: "oc-car-leads/0.1 (personal used-car lead research tool)"
+  min_delay_seconds: 3
+  max_delay_seconds: 6
+  timeout_seconds: 30
+  max_retries: 3
+  # Stop a source for the rest of the run after this many blocked responses.
+  max_blocks_per_source: 2
+  # Use headless Chromium only when a page needs JavaScript (requires the "browser" extra).
+  playwright_fallback: false
+
+scoring:
+  new_listing_hours: 24
+  weights:
+    new_listing: 20
+    price_drop: 25
+    below_market: 35
+    great_deal_badge: 20
+    good_deal_badge: 10
+    private_seller: 10
+  # A listing is "below market" when it is at least this % under the median of comparables.
+  below_market_pct: 7
+  # The below_market weight is reached in full at this % under the median.
+  below_market_full_pct: 20
+  # The price_drop weight is reached in full at this % drop.
+  price_drop_full_pct: 10
+  # Comparables: same make and model, model year within +/- year_window, mileage within band.
+  min_comparables: 3
+  year_window: 1
+  mileage_band: 20000
+  tiers:
+    hot: 70
+    warm: 45
+    watch: 25
+  # Listings not seen for this long are marked removed.
+  removed_after_hours: 48
+
+schedule:
+  scrape_every_hours: 2
+  digest_time: "08:00"
+  timezone: "America/Los_Angeles"
+
+notify:
+  instant_tiers: ["HOT"]
+  digest_tiers: ["HOT", "WARM"]
