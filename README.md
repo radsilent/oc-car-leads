@@ -70,6 +70,13 @@ uv run leads scrape          # first run: fetch, store and score
 uv run leads serve           # dashboard at http://localhost:8000, scheduler on
 ```
 
+On Linux or WSL, `scripts/setup.sh` does all of that in one step:
+
+```bash
+curl -LO https://raw.githubusercontent.com/<upstream>/oc-car-leads/main/scripts/setup.sh
+bash setup.sh <your-github-user>
+```
+
 `leads serve` also runs the schedule: a scrape every 2 hours and the digest at 8:00 AM
 America/Los_Angeles. Use `--no-scheduler` to only show the dashboard.
 
