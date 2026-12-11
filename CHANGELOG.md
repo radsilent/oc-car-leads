@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Scope: the project is now buyer lead generation for an independent car-shopping helper; the
+  README opens with what each page does and how buyers arrive.
+- Public Orange County car search (`/search`) with alert signup, and a Searches page.
+- Broker mode, a Scripts page, a Find buyers page, and readiness scores for buyers.
+- `scripts/make-reel.sh`: free 15 second vertical reel for social posts.
 - People looking: free search for public posts from people who want to buy a car, scored for
   intent, model, budget, place and recency (Tavily or Exa free plans).
 - Buyer leads: public deal pages, buy and trade-in forms with recorded consent, manual entry,

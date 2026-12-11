@@ -1,20 +1,51 @@
 # oc-car-leads
 
-Finds public car listings, scores them as leads, shows them on a dashboard, and emails alerts.
-It starts with Toyota vehicles around Orange County, California. Regions, makes, scoring and
-sources are all configuration.
+Free lead generation for an independent car-shopping helper in Orange County, California.
+It finds people who want to buy a car, captures them with their consent, scores how ready
+they are, matches them to the best-priced cars nearby, and alerts the helper by email.
+Everything runs on free tiers: no ads, no paid data, no data brokers.
 
-- **Sources:** CarGurus (working), Cars.com (adapter included; Cars.com currently blocks automated
-  access, so it is logged as a clean skip). New sources are one adapter file.
-- **Leads:** new listings, price drops, prices below the median of comparable cars, the source's
-  own deal badge, and a boost for private sellers. Each lead gets a score from 0 to 100 and a tier:
-  HOT, WARM or WATCH.
-- **Dashboard:** filter leads, see price history, track status (New, Contacted, Not Interested,
-  Sold/Gone) and notes, review every run and its errors.
-- **Email:** one batched email per run for new HOT leads, plus a daily digest at 8:00 AM Pacific.
+## What it does
+
+| Part | What it gives you | Where |
+|---|---|---|
+| **Public car search** | A CarGurus-style search of Orange County cars, best prices first. Every search can turn into an alert signup. | `/search` (public) |
+| **Buyer capture** | "Tell me the car you want", sell and trade-in forms with recorded call and text consent. | `/buy`, `/sell`, `/deals` (public) |
+| **Buyers** | Every buyer with a readiness score (Qualified, Warm, Early), cars that fit now, status and notes. | Dashboard, Buyers |
+| **People looking** | Public posts from people asking to buy a car near you, found through a free search API and scored for intent. | Dashboard, People looking |
+| **Find buyers** | Ready searches for want-to-buy posts, and a form to save one you found (with a contact the person posted themselves). | Dashboard, Find buyers |
+| **Scripts** | Copy-ready replies, posts and referral asks, each with a tracked link. | Dashboard, Scripts |
+| **Searches** | What visitors searched for (model, city, budget, which link sent them), with no personal data. | Dashboard, Searches |
+| **Car listings** | Public listings scored as deals (below market, price drops, deal badges), refreshed every 2 hours. These feed the search and the buyer matches. | Dashboard, Cars for sale |
+| **Social video** | A free 15 second vertical reel generator for Reels, TikTok and Shorts. | `scripts/make-reel.sh` |
+
+## How buyers arrive
+
+The app catches buyers; it does not invent them. A lead appears when a real person reaches one
+of the public pages or answers a post, so the work each week is getting the links in front of
+people:
+
+1. **Social video:** post the reel (`scripts/make-reel.sh`) with "DM me CAR". Add each person who
+   messages to the dashboard with "Add a lead by hand".
+2. **Local groups:** post the Scripts page's group post in Facebook and Nextdoor town groups,
+   with its `?ref=facebook` link.
+3. **Want-to-buy posts:** check People looking and Find buyers every morning and reply on the
+   site where each person posted.
+4. **Google Business Profile:** a verified profile lets people searching "help buying a car near
+   me" find and message you.
+
+Every link carries `?ref=`, so the Buyers and Searches pages show which channel works.
+
+**What it will not do:** collect phone numbers or emails people did not give you, track visitors
+by IP or cookie, buy contact lists, or text and call without consent. Calls and texts without
+consent can cost $500 to $1,500 each under the TCPA. In California, charging a buyer a fee to
+find a car needs a DMV dealer license with the auto broker endorsement, so set `BROKER_LICENSE`
+before the pages offer paid help.
 
 ## Contents
 
+- [People looking for a car (free)](#people-looking-for-a-car-free)
+- [Buyer leads](#buyer-leads)
 - [How it works](#how-it-works)
 - [Quick start (local)](#quick-start-local)
 - [Quick start (Docker)](#quick-start-docker)
@@ -71,6 +102,14 @@ car. Every lead comes from the person themselves, with their consent recorded.
 Set `BUSINESS_NAME` and `BUSINESS_CONTACT` in `.env`; they appear on the public pages and in the
 consent wording. In California, charging buyers a fee to find a car needs a dealer license with
 the auto broker endorsement.
+
+**Broker mode:** set `BUSINESS_NAME`, `BROKER_NAME`, `BROKER_PHONE` and (once issued)
+`BROKER_LICENSE` in `.env`. They appear on the public pages, in the consent wording and in every
+Scripts message.
+
+**Social video:** `bash scripts/make-reel.sh "YOURNAME"` renders a 15 second 1080x1920 reel with
+ffmpeg (sunset, moving road, five text cards, your name and "DM me CAR"). It is silent so you can
+add a trending song in the app. Edit the card text at the top of the script.
 
 ## How it works
 
